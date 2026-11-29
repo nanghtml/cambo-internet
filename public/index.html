@@ -5,68 +5,155 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d19">
-  <title>CAMBO INTERNET</title>
+  <meta name="description" content="CAMBO INTERNET VPN Management Portal">
+  <title>CAMBO INTERNET | VPN Dashboard</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span class="logo">C</span>
-      <div>
-        <h2>CAMBO INTERNET</h2>
-        <small>VPN MANAGEMENT PORTAL</small>
+
+  <div class="app-shell">
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">C</div>
+        <div class="brand-info">
+          <h2>CAMBO <span>INTERNET</span></h2>
+          <small>VPN MANAGEMENT PORTAL</small>
+        </div>
       </div>
-    </div>
-    <span class="status">● DEMO MODE</span>
-  </header>
-
-  <main>
-    <section class="hero">
-      <p class="tag">NEXT GENERATION VPN</p>
-      <h1>CAMBO <span>INTERNET</span></h1>
-      <p>Secure connection. Simple configuration.</p>
-      <div class="terminal">
-        <p>root@cambo:~# system status</p>
-        <h3 id="server">Checking server...</h3>
-        <p id="mode">Loading...</p>
+      <div class="status">
+        <span class="status-dot"></span>
+        DEMO MODE
       </div>
-    </section>
+    </header>
 
-    <section class="panel">
-      <h2>VPN CONFIGURATION</h2>
-      <label>Protocol</label>
-      <select id="protocol">
-        <option value="VLESS">VLESS</option>
-        <option value="VMESS">VMESS</option>
-      </select>
-      <label>Security</label>
-      <select id="security">
-        <option value="TLS">TLS</option>
-        <option value="NONE">NO TLS</option>
-      </select>
-      <button id="generate">GENERATE CONFIG</button>
-      <pre id="result">Waiting for configuration...</pre>
-    </section>
+    <main class="dashboard">
 
-    
-<section class="panel">
-  <h2>VLESS SERVER LIST</h2>
-  <p class="muted">Choose your preferred server location.</p>
+      <section class="welcome">
+        <div class="welcome-content">
+          <span class="eyebrow">✦ NEXT GENERATION VPN</span>
+          <h1>Browse without<br><span>limits.</span></h1>
+          <p>Your connection. Your privacy. Your freedom.</p>
+        </div>
+        <div class="welcome-icon">◈</div>
+      </section>
 
-  <div id="vless-servers" class="packages">
-    Loading VLESS servers...
+      <section class="connection-card panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">CONNECTION STATUS</span>
+            <h2>VPN Dashboard</h2>
+          </div>
+          <span class="status-pill">DEMO</span>
+        </div>
+
+        <div class="connection-visual">
+          <div class="connection-ring">
+            <div class="connection-core">C</div>
+          </div>
+          <h3 id="server">Checking server...</h3>
+          <p id="mode">Loading connection status...</p>
+          <span class="connection-note">
+            VPN server is not connected
+          </span>
+        </div>
+      </section>
+
+      <section class="panel config-panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">CUSTOM SETUP</span>
+            <h2>VPN Configuration</h2>
+          </div>
+          <span class="panel-icon">⚙</span>
+        </div>
+
+        <div class="form-group">
+          <label for="protocol">VPN PROTOCOL</label>
+          <select id="protocol">
+            <option value="VLESS">VLESS</option>
+            <option value="VMESS">VMESS</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="security">SECURITY TYPE</label>
+          <select id="security">
+            <option value="TLS">TLS</option>
+            <option value="NONE">NO TLS</option>
+          </select>
+        </div>
+
+        <button id="generate" class="primary-btn">
+          GENERATE CONFIGURATION
+          <span>→</span>
+        </button>
+
+        <pre id="result">Waiting for configuration...</pre>
+      </section>
+
+      <section class="panel server-panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">GLOBAL NETWORK</span>
+            <h2>Select Your Server</h2>
+          </div>
+          <span class="panel-icon">◎</span>
+        </div>
+
+        <p class="muted">
+          Choose a server configuration to copy or import.
+        </p>
+
+        <div id="vless-servers" class="packages">
+          Loading VLESS servers...
+        </div>
+      </section>
+
+      <section class="panel package-panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">MEMBERSHIP</span>
+            <h2>Choose Your Plan</h2>
+          </div>
+          <span class="panel-icon">✧</span>
+        </div>
+        <div id="packages" class="packages">
+          Loading packages...
+        </div>
+      </section>
+
+      <section class="panel payment-panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">QUICK PAYMENT</span>
+            <h2>Payment Center</h2>
+          </div>
+          <span class="panel-icon">◇</span>
+        </div>
+
+        <div class="payment-content">
+          <div class="payment-symbol">៛</div>
+          <div>
+            <h3>KHQR Payment</h3>
+            <p class="muted">
+              Secure payment integration coming soon.
+            </p>
+          </div>
+        </div>
+        <span class="coming-soon">NOT CONNECTED</span>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">CAMBO INTERNET</div>
+      <p>© 2026 CAMBO INTERNET. All rights reserved.</p>
+      <small>POWERED BY CAMBO INTERNET</small>
+    </footer>
+
   </div>
-</section>
 
-
-    <section class="panel">
-      <h2>PAYMENT</h2>
-      <p>KHQR Payment Integration</p>
-      <p class="muted">Payment gateway is not connected yet.</p>
-    </section>
-  </main>
-
-  <footer>© 2026 CAMBO INTERNET</footer>
   <script src="/app.js"></script>
 </body>
 </html>
