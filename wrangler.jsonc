@@ -7,5 +7,12 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cambo-internet-db",
+      "database_id": "d7b2aa44-bc0c-4076-a63c-a8f88fa9d640"
+    }
+  ]
 }
