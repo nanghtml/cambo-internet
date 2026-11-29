@@ -1,33 +1,51 @@
 
 const API = "/api";
 
-// Demo packages
-const demoPackages = [
+// VLESS SERVER DATABASE
+const vlessServers = [
   {
-    id: "free",
-    name: "FREE",
-    price: 0,
-    days: 1,
-    features: [
-      "VLESS Demo",
-      "VMESS Demo",
-      "Basic Access"
-    ]
+    name: "Oracle Public Cloud",
+    country: "KR",
+    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F140.238.5.75%3A13644&sni=colorhex.qzz.io#%5BKR%5D%20Oracle%20Public%20Cloud%20VLESS"
   },
   {
-    id: "vip",
-    name: "VIP",
-    price: 5,
-    days: 30,
-    features: [
-      "VLESS / VMESS",
-      "Premium Access",
-      "30 Days Validity"
-    ]
+    name: "Oracle Corporation",
+    country: "KR",
+    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F140.245.65.122%3A443&sni=colorhex.qzz.io#%5BKR%5D%20Oracle%20Corporation%20VLESS"
+  },
+  {
+    name: "Cloudflare London",
+    country: "KR",
+    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F146.56.42.21%3A7777&sni=colorhex.qzz.io#%5BKR%5D%20Cloudflare%20London%20LLC%20VLESS"
+  },
+  {
+    name: "Oracle Public Cloud",
+    country: "JP",
+    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F140.238.58.181%3A2053&sni=colorhex.qzz.io#%5BJP%5D%20Oracle%20Public%20Cloud%20VLESS"
+  },
+  {
+    name: "The Constant Company",
+    country: "JP",
+    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F64.176.36.17%3A443&sni=colorhex.qzz.io#%5BJP%5D%20The%20Constant%20Company%20LLC%20VLESS"
+  },
+  {
+    name: "Vultr Holdings",
+    country: "JP",
+    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F45.76.198.248%3A443&sni=colorhex.qzz.io#%5BJP%5D%20Vultr%20Holdings%20LLC%20VLESS"
+  },
+  {
+    name: "Akamai Linode",
+    country: "JP",
+    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F139.162.102.152%3A7002&sni=colorhex.qzz.io#%5BJP%5D%20Akamai%20Connected%20Cloud%20Linode%20VLESS"
+  },
+  {
+    name: "CDNetworks",
+    country: "JP",
+    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F210.138.37.53%3A443&sni=colorhex.qzz.io#%5BJP%5D%20CDNetworks%20co%20Ltd%20VLESS"
   }
 ];
 
-// Safe HTML output
+// SAFE HTML
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -38,14 +56,13 @@ function escapeHTML(value) {
   })[char]);
 }
 
-// Load server status
+// LOAD SERVER STATUS
 async function loadStatus() {
   const server = document.getElementById("server");
   const mode = document.getElementById("mode");
 
   try {
     const response = await fetch(`${API}/status`);
-
     if (!response.ok) throw new Error("API error");
 
     const data = await response.json();
@@ -58,13 +75,13 @@ async function loadStatus() {
   }
 }
 
-// Display packages
+// LOAD PACKAGES
 async function loadPackages() {
   const container = document.getElementById("packages");
+  if (!container) return;
 
   try {
     const response = await fetch(`${API}/packages`);
-
     if (!response.ok) throw new Error("API error");
 
     const packages = await response.json();
@@ -84,10 +101,72 @@ async function loadPackages() {
   }
 }
 
-// Generate Demo Configuration
+// DISPLAY VLESS SERVERS
+function loadVlessServers() {
+  const container = document.getElementById("vless-servers");
+  if (!container) return;
+
+  container.innerHTML = vlessServers.map((item, index) => `
+    <div class="package vless-card">
+      <h3>🌐 ${escapeHTML(item.country)} SERVER</h3>
+      <h4>${escapeHTML(item.name)}</h4>
+      <p>Protocol: VLESS</p>
+      <p>Security: TLS / WS</p>
+      <p class="muted">Status: NOT TESTED</p>
+
+      <button type="button" data-copy="${index}">
+        COPY CONFIG
+      </button>
+
+      <button type="button"
+        class="import-btn"
+        data-import="${index}">
+        IMPORT VLESS
+      </button>
+    </div>
+  `).join("");
+}
+
+// COPY CONFIG
+async function copyVlessConfig(index) {
+  const item = vlessServers[index];
+  if (!item) return;
+
+  try {
+    await navigator.clipboard.writeText(item.config);
+    alert("VLESS Config copied!");
+  } catch {
+    const textarea = document.createElement("textarea");
+    textarea.value = item.config;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    const copied = document.execCommand("copy");
+    textarea.remove();
+
+    alert(copied
+      ? "VLESS Config copied!"
+      : "Copy failed. Please try again.");
+  }
+}
+
+// IMPORT CONFIG INTO COMPATIBLE APP
+function importVlessConfig(index) {
+  const item = vlessServers[index];
+  if (!item) return;
+
+  window.location.href = item.config;
+}
+
+// GENERATE DEMO CONFIG
 async function generateConfig() {
   const result = document.getElementById("result");
   const button = document.getElementById("generate");
+
+  if (!result || !button) return;
 
   button.disabled = true;
   button.textContent = "GENERATING...";
@@ -119,9 +198,6 @@ async function generateConfig() {
     result.textContent =
       JSON.stringify(data, null, 2);
 
-    result.dataset.config =
-      JSON.stringify(data);
-
     if (data.mode === "DEMO") {
       result.textContent +=
         "\n\nDEMO ONLY - NOT A REAL VPN CONNECTION";
@@ -135,25 +211,27 @@ async function generateConfig() {
   }
 }
 
-// Copy Demo Configuration
-function copyConfig() {
-  const result = document.getElementById("result");
-
-  if (!result.dataset.config) {
-    alert("Please generate a configuration first.");
-    return;
-  }
-
-  navigator.clipboard.writeText(result.dataset.config)
-    .then(() => alert("Copied successfully!"))
-    .catch(() => alert("Copy failed. Please select the text."));
-}
-
-// Initialize
+// INITIALIZE
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("generate")
     ?.addEventListener("click", generateConfig);
 
+  const serverList = document.getElementById("vless-servers");
+
+  serverList?.addEventListener("click", event => {
+    const copyButton = event.target.closest("[data-copy]");
+    const importButton = event.target.closest("[data-import]");
+
+    if (copyButton) {
+      copyVlessConfig(Number(copyButton.dataset.copy));
+    }
+
+    if (importButton) {
+      importVlessConfig(Number(importButton.dataset.import));
+    }
+  });
+
   loadStatus();
   loadPackages();
+  loadVlessServers();
 });
