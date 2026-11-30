@@ -1,159 +1,82 @@
+
 <!DOCTYPE html>
-<html lang="km">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060a14">
-  <meta name="description" content="ប្រព័ន្ធគ្រប់គ្រងសេវាកម្ម VPN របស់ CAMBO INTERNET">
-  <title>CAMBO INTERNET | ផ្ទាំងគ្រប់គ្រង VPN</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>CAMBO INTERNET | Premium VPN</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-
-  <div class="app-shell">
+  <div class="app-container">
 
     <header class="topbar">
-      <div class="brand">
-        <div class="logo">C</div>
-        <div class="brand-info">
-          <h2>CAMBO <span>INTERNET</span></h2>
-          <small>ប្រព័ន្ធគ្រប់គ្រងសេវាកម្ម VPN</small>
-        </div>
-      </div>
-      <div class="status">
-        <span class="status-dot"></span>
-        សាកល្បង (DEMO)
-      </div>
+      <a href="/" class="brand">
+        <span class="brand-icon">⚡</span>
+        <span>CAMBO <strong>INTERNET</strong></span>
+      </a>
+      <span class="status-badge">● SYSTEM ONLINE</span>
     </header>
 
-    <main class="dashboard">
-
-      <section class="welcome">
-        <div class="welcome-content">
-          <span class="eyebrow">✦ បច្ចេកវិទ្យា VPN ជំនាន់ថ្មី</span>
-          <h1>ប្រើប្រាស់អ៊ីនធឺណិត<br><span>ដោយគ្មានដែនកំណត់</span></h1>
-          <p>ល្បឿនលឿន សុវត្ថិភាពខ្ពស់ និងរក្សាភាពឯកជនរបស់អ្នកគ្រប់ពេលវេលា។</p>
-        </div>
-        <div class="welcome-icon">◈</div>
-      </section>
-
-      <section class="connection-card panel">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">ស្ថានភាពប្រព័ន្ធ</span>
-            <h2>ផ្ទាំងត្រួតពិនិត្យ VPN</h2>
-          </div>
-          <span class="status-pill">DEMO</span>
-        </div>
-
-        <div class="connection-visual">
-          <div class="connection-ring">
-            <div class="connection-core">C</div>
-          </div>
-          <h3 id="server">កំពុងពិនិត្យមើលម៉ាស៊ីនមេ...</h3>
-          <p id="mode">កំពុងផ្ទុកស្ថានភាពតភ្ជាប់...</p>
-          <span class="connection-note">
-            ម៉ាស៊ីនមេ VPN មិនទាន់បានតភ្ជាប់នៅឡើយទេ
-          </span>
-        </div>
-      </section>
-
-      <section class="panel config-panel">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">ការកំណត់ផ្ទាល់ខ្លួន</span>
-            <h2>បង្កើតកូដ VPN</h2>
-          </div>
-          <span class="panel-icon">⚙</span>
-        </div>
-
-        <div class="form-group">
-          <label for="protocol">ប្រភេទ PROTOCOL</label>
-          <select id="protocol">
-            <option value="VLESS">VLESS (ល្បឿនលឿន និងទំនើប)</option>
-            <option value="VMESS">VMESS (ស្តង់ដារ)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="security">ប្រភេទសុវត្ថិភាព (SECURITY)</label>
-          <select id="security">
-            <option value="TLS">TLS (មានការអ៊ិនគ្រីបសុវត្ថិភាព)</option>
-            <option value="NONE">NO TLS (ធម្មតា)</option>
-          </select>
-        </div>
-
-        <button id="generate" class="primary-btn">
-          បង្កើតការកំណត់ (GENERATE)
-          <span>→</span>
-        </button>
-
-        <pre id="result">រង់ចាំការបង្កើតកូដកំណត់...</pre>
-      </section>
-
-      <section class="panel server-panel">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">បណ្តាញម៉ាស៊ីនមេសកល</span>
-            <h2>ជ្រើសរើសម៉ាស៊ីនមេ (Server)</h2>
-          </div>
-          <span class="panel-icon">◎</span>
-        </div>
-
-        <p class="muted">
-          សូមជ្រើសរើសម៉ាស៊ីនមេខាងក្រោម ដើម្បីចម្លងកូដ (Copy) ឬបញ្ចូលទៅក្នុងកម្មវិធី VPN របស់អ្នក។
+    <main>
+      <section class="hero">
+        <p class="eyebrow">PREMIUM VPN EXPERIENCE</p>
+        <h1>WELCOME TO<br><span>CAMBO INTERNET</span></h1>
+        <p class="hero-description">
+          Secure connection. Unlimited possibilities.
         </p>
-
-        <div id="vless-servers" class="packages">
-          កំពុងទាញយកបញ្ជីម៉ាស៊ីនមេ VLESS...
-        </div>
       </section>
 
-      <section class="panel package-panel">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">កញ្ចប់សេវាកម្ម</span>
-            <h2>ជ្រើសរើសគម្រោងរបស់អ្នក</h2>
+      <section class="profile-card" id="authSection">
+        <div id="loggedOut" hidden>
+          <h2>Welcome Back!</h2>
+          <p>Login with Telegram to access your VPN account.</p>
+          <a href="/auth/telegram" class="primary-btn">
+            ✈️ Login with Telegram
+          </a>
+        </div>
+
+        <div id="loggedIn" hidden>
+          <div class="profile-header">
+            <img id="profilePhoto" src="" alt="Profile">
+            <div>
+              <h2 id="profileName">User</h2>
+              <p id="profileUsername">Telegram Account</p>
+            </div>
           </div>
-          <span class="panel-icon">✧</span>
+
+          <div class="account-info">
+            <div>
+              <span>ACCOUNT TYPE</span>
+              <strong id="profileRole">CLIENT</strong>
+            </div>
+            <div>
+              <span>YOUR PACKAGE</span>
+              <strong id="profilePackage">FREE</strong>
+            </div>
+          </div>
+
+          <button id="logoutBtn" class="secondary-btn">
+            Logout
+          </button>
         </div>
-        <div id="packages" class="packages">
-          កំពុងទាញយកកញ្ចប់សេវាកម្ម...
-        </div>
+
+        <p id="authMessage">Checking account...</p>
       </section>
 
-      <section class="panel payment-panel">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">ការទូទាត់រហ័ស</span>
-            <h2>មជ្ឈមណ្ឌលទូទាត់ប្រាក់</h2>
-          </div>
-          <span class="panel-icon">◇</span>
-        </div>
-
-        <div class="payment-content">
-          <div class="payment-symbol">៛</div>
-          <div>
-            <h3>ទូទាត់តាម KHQR</h3>
-            <p class="muted">
-              ប្រព័ន្ធទូទាត់ប្រាក់ស្វ័យប្រវត្តិនឹងដាក់ឱ្យប្រើប្រាស់ឆាប់ៗនេះ។
-            </p>
-          </div>
-        </div>
-        <span class="coming-soon">មិនទាន់ភ្ជាប់ប្រព័ន្ធ</span>
+      <section class="dashboard-card">
+        <h2>VPN Dashboard</h2>
+        <p>Choose your VPN service and manage your connection.</p>
+        <div id="vpnStatus">Checking VPN service...</div>
+        <div id="packages"></div>
+        <div id="servers"></div>
       </section>
-
     </main>
 
-    <footer class="footer">
-      <div class="footer-brand">CAMBO INTERNET</div>
-      <p>© 2026 CAMBO INTERNET. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
-      <small>អភិវឌ្ឍដោយ CAMBO INTERNET</small>
+    <footer>
+      <p>© 2026 CAMBO INTERNET. All rights reserved.</p>
     </footer>
-
   </div>
 
   <script src="/app.js"></script>
