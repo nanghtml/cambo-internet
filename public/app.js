@@ -1,8 +1,41 @@
-
 const API = "/api";
 
 // VLESS SERVER DATA — LOAD FROM PROTECTED API
 let vlessServers = [];
+
+// COUNTRY FLAGS (SVG)
+const COUNTRY_FLAGS = {
+  KH: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="Cambodia"><rect width="30" height="20" fill="#032ea1"/><rect y="5" width="30" height="10" fill="#e00025"/><path fill="#ffffff" d="M7 13h16v1.5H7zm2-3h2v3H9zm3-2h2v5h-2zm3-2.5h2V13h-2zm3 2.5h2v5h-2zm3 2h2v3h-2z"/></svg>`,
+  SG: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="Singapore"><rect width="30" height="10" fill="#ef3340"/><rect y="10" width="30" height="10" fill="#ffffff"/><circle cx="8.5" cy="5" r="3.4" fill="#ffffff"/><circle cx="10" cy="5" r="3.1" fill="#ef3340"/><circle cx="10.5" cy="3.6" r="0.8" fill="#ffffff"/><circle cx="12" cy="4.7" r="0.8" fill="#ffffff"/><circle cx="11.5" cy="6.4" r="0.8" fill="#ffffff"/><circle cx="9.6" cy="6.4" r="0.8" fill="#ffffff"/><circle cx="9.1" cy="4.7" r="0.8" fill="#ffffff"/></svg>`,
+  JP: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="Japan"><rect width="30" height="20" fill="#ffffff"/><circle cx="15" cy="10" r="5.5" fill="#bc002d"/></svg>`,
+  US: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="United States"><rect width="30" height="20" fill="#ffffff"/><rect y="0" width="30" height="1.54" fill="#b22234"/><rect y="3.08" width="30" height="1.54" fill="#b22234"/><rect y="6.15" width="30" height="1.54" fill="#b22234"/><rect y="9.23" width="30" height="1.54" fill="#b22234"/><rect y="12.31" width="30" height="1.54" fill="#b22234"/><rect y="15.38" width="30" height="1.54" fill="#b22234"/><rect y="18.46" width="30" height="1.54" fill="#b22234"/><rect width="12" height="10.77" fill="#3c3b6e"/></svg>`,
+  TH: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="Thailand"><rect width="30" height="20" fill="#a51931"/><rect y="3.33" width="30" height="13.34" fill="#ffffff"/><rect y="6.67" width="30" height="6.66" fill="#2d2a4a"/></svg>`,
+  VN: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="Vietnam"><rect width="30" height="20" fill="#da251d"/><polygon fill="#ffff00" points="15,4.5 16.7,9.5 22,9.5 17.7,12.6 19.3,17.6 15,14.5 10.7,17.6 12.3,12.6 8,9.5 13.3,9.5"/></svg>`,
+  MY: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="Malaysia"><rect width="30" height="20" fill="#ffffff"/><rect y="0" width="30" height="1.43" fill="#cc0001"/><rect y="2.86" width="30" height="1.43" fill="#cc0001"/><rect y="5.71" width="30" height="1.43" fill="#cc0001"/><rect y="8.57" width="30" height="1.43" fill="#cc0001"/><rect y="11.43" width="30" height="1.43" fill="#cc0001"/><rect y="14.29" width="30" height="1.43" fill="#cc0001"/><rect y="17.14" width="30" height="1.43" fill="#cc0001"/><rect width="15" height="11.43" fill="#010066"/><circle cx="7.5" cy="5.7" r="3.2" fill="#ffcc00"/><circle cx="8.6" cy="5.7" r="2.7" fill="#010066"/></svg>`,
+  KR: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="South Korea"><rect width="30" height="20" fill="#ffffff"/><circle cx="15" cy="10" r="4.5" fill="#cd2e3a"/><path d="M10.5 10a2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 1 4.5 0 4.5 4.5 0 0 1-9 0z" fill="#0047a0"/></svg>`,
+  GLOBE: `<svg class="flag-icon" viewBox="0 0 24 24" fill="none" stroke="#39dcff" stroke-width="2" aria-label="Server"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>`
+};
+
+const LOCK_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffc45b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+
+function getCountryFlagSVG(countryValue) {
+  const raw = String(countryValue || "").trim().toUpperCase();
+  const aliasMap = {
+    KH: "KH", CAMBODIA: "KH", KHM: "KH",
+    SG: "SG", SINGAPORE: "SG", SGP: "SG",
+    JP: "JP", JAPAN: "JP", JPN: "JP",
+    US: "US", USA: "US", "UNITED STATES": "US", AMERICA: "US",
+    TH: "TH", THAILAND: "TH", THA: "TH",
+    VN: "VN", VIETNAM: "VN", "VIET NAM": "VN", VNM: "VN",
+    MY: "MY", MALAYSIA: "MY", MYS: "MY",
+    KR: "KR", KOREA: "KR", "SOUTH KOREA": "KR", KOR: "KR"
+  };
+
+  if (aliasMap[raw]) return COUNTRY_FLAGS[aliasMap[raw]];
+
+  const matchedKey = Object.keys(aliasMap).find(key => raw.includes(key));
+  return matchedKey ? COUNTRY_FLAGS[aliasMap[matchedKey]] : COUNTRY_FLAGS.GLOBE;
+}
 
 // SAFE HTML
 function escapeHTML(value) {
@@ -222,7 +255,7 @@ async function loadVlessServers() {
     if (response.status === 401) {
       container.innerHTML = `
         <div class="package">
-          <h3>🔒 LOGIN REQUIRED</h3>
+          <h3>${LOCK_ICON}LOGIN REQUIRED</h3>
           <p>Please login with Telegram to access VLESS servers.</p>
         </div>
       `;
@@ -248,7 +281,10 @@ async function loadVlessServers() {
 
     container.innerHTML = vlessServers.map((item, index) => `
       <div class="package vless-card">
-        <h3>🌐 ${escapeHTML(item.country)} SERVER</h3>
+        <h3 style="display:flex;align-items:center;gap:8px;">
+          ${getCountryFlagSVG(item.country)}
+          <span>${escapeHTML(item.country)} SERVER</span>
+        </h3>
         <h4>${escapeHTML(item.name)}</h4>
         <p>Protocol: VLESS</p>
         <p>Security: TLS / WS</p>
@@ -413,7 +449,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   } else if (serverList) {
     serverList.innerHTML = `
       <div class="package">
-        <h3>🔒 LOGIN REQUIRED</h3>
+        <h3>${LOCK_ICON}LOGIN REQUIRED</h3>
         <p>Please login with Telegram to access VLESS servers.</p>
       </div>
     `;
