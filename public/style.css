@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 :root {
@@ -732,5 +731,98 @@ button:active {
 
   .account-info > div {
     padding: 12px;
+  }
+}
+
+/* ==================================
+   COUNTRY FLAGS & SERVER BADGES
+================================== */
+
+.flag-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(22, 136, 255, 0.12);
+  border: 1px solid rgba(57, 220, 255, 0.25);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.flag-icon {
+  width: 22px;
+  height: 15px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.flag-icon--circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.server-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.server-country {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.server-ping {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(72, 230, 160, 0.12);
+  border: 1px solid rgba(72, 230, 160, 0.28);
+  color: #48e6a0;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.country-select-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #2b4160;
+  background: #0a1425;
+  font-size: 12px;
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .flag-badge {
+    padding: 4px 9px;
+    font-size: 10px;
+    gap: 6px;
+  }
+
+  .flag-icon {
+    width: 19px;
+    height: 13px;
+  }
+
+  .flag-icon--circle {
+    width: 18px;
+    height: 18px;
   }
 }
