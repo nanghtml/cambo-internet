@@ -300,6 +300,11 @@ function importVlessConfig(index) {
 
 // ចាប់ផ្តើមដំណើរការ
 document.addEventListener("DOMContentLoaded", async () => {
+  // បិទការចុច Right-Click និងការ Copy អត្ថបទលើទំព័រ
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("copy", e => e.preventDefault());
+  document.addEventListener("cut", e => e.preventDefault());
+
   document.getElementById("logoutBtn")?.addEventListener("click", logout);
 
   const qrModal = document.getElementById("qrModal");
