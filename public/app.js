@@ -1,49 +1,8 @@
 
 const API = "/api";
 
-// VLESS SERVER DATABASE
-const vlessServers = [
-  {
-    name: "Oracle Public Cloud",
-    country: "KR",
-    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F140.238.5.75%3A13644&sni=colorhex.qzz.io#%5BKR%5D%20Oracle%20Public%20Cloud%20VLESS"
-  },
-  {
-    name: "Oracle Corporation",
-    country: "KR",
-    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F140.245.65.122%3A443&sni=colorhex.qzz.io#%5BKR%5D%20Oracle%20Corporation%20VLESS"
-  },
-  {
-    name: "Cloudflare London",
-    country: "KR",
-    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F146.56.42.21%3A7777&sni=colorhex.qzz.io#%5BKR%5D%20Cloudflare%20London%20LLC%20VLESS"
-  },
-  {
-    name: "Oracle Public Cloud",
-    country: "JP",
-    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F140.238.58.181%3A2053&sni=colorhex.qzz.io#%5BJP%5D%20Oracle%20Public%20Cloud%20VLESS"
-  },
-  {
-    name: "The Constant Company",
-    country: "JP",
-    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F64.176.36.17%3A443&sni=colorhex.qzz.io#%5BJP%5D%20The%20Constant%20Company%20LLC%20VLESS"
-  },
-  {
-    name: "Vultr Holdings",
-    country: "JP",
-    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F45.76.198.248%3A443&sni=colorhex.qzz.io#%5BJP%5D%20Vultr%20Holdings%20LLC%20VLESS"
-  },
-  {
-    name: "Akamai Linode",
-    country: "JP",
-    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F139.162.102.152%3A7002&sni=colorhex.qzz.io#%5BJP%5D%20Akamai%20Connected%20Cloud%20Linode%20VLESS"
-  },
-  {
-    name: "CDNetworks",
-    country: "JP",
-    config: "vless://aaaaaabb-4ddd-4eee-9fff-ffffffffffff@172.64.151.167:443?encryption=none&security=tls&type=ws&host=colorhex.qzz.io&path=%2F210.138.37.53%3A443&sni=colorhex.qzz.io#%5BJP%5D%20CDNetworks%20co%20Ltd%20VLESS"
-  }
-];
+// VLESS SERVER DATA — LOAD FROM PROTECTED API
+let vlessServers = [];
 
 // SAFE HTML
 function escapeHTML(value) {
@@ -92,39 +51,58 @@ async function loadProfile() {
       const photo = document.getElementById("profilePhoto");
 
       if (name) name.textContent = fullName;
-      if (username) username.textContent =
-        `Telegram ID: ${user.telegram_id || "N/A"}`;
 
-      if (role) role.textContent =
-        String(user.role || "client").toUpperCase();
+      if (username) {
+        username.textContent =
+          `Telegram ID: ${user.telegram_id || "N/A"}`;
+      }
 
-      if (packageName) packageName.textContent =
-        String(user.package || "FREE").toUpperCase();
+      if (role) {
+        role.textContent =
+          String(user.role || "client").toUpperCase();
+      }
+
+      if (packageName) {
+        packageName.textContent =
+          String(user.package || "FREE").toUpperCase();
+      }
 
       if (photo) {
         const photoURL = user.photo_url || "";
+
         photo.src = photoURL.startsWith("https://")
           ? photoURL
           : "";
+
         photo.alt = "Telegram Profile";
       }
 
-      if (message) message.textContent = "Account connected successfully.";
+      if (message) {
+        message.textContent = "Account connected successfully.";
+      }
 
-    } else {
-      if (loggedOut) loggedOut.hidden = false;
-      if (loggedIn) loggedIn.hidden = true;
-
-      if (message) message.textContent =
-        "Please login to access your account.";
+      return true;
     }
+
+    if (loggedOut) loggedOut.hidden = false;
+    if (loggedIn) loggedIn.hidden = true;
+
+    if (message) {
+      message.textContent = "Please login to access your account.";
+    }
+
+    return false;
 
   } catch (error) {
     if (loggedOut) loggedOut.hidden = false;
     if (loggedIn) loggedIn.hidden = true;
 
-    if (message) message.textContent =
-      "Unable to check login status. Please refresh.";
+    if (message) {
+      message.textContent =
+        "Unable to check login status. Please refresh.";
+    }
+
+    return false;
   }
 }
 
@@ -140,14 +118,15 @@ async function logout() {
   try {
     const response = await fetch("/auth/logout", {
       method: "GET",
-      credentials: "same-origin"
+      credentials: "same-origin",
+      cache: "no-store"
     });
 
     if (!response.ok) {
       throw new Error("Logout failed");
     }
 
-    window.location.reload();
+    window.location.href = "/";
 
   } catch {
     alert("Logout failed. Please try again.");
@@ -166,7 +145,10 @@ async function loadStatus() {
   const status = document.getElementById("vpnStatus");
 
   try {
-    const response = await fetch(`${API}/status`);
+    const response = await fetch(`${API}/status`, {
+      cache: "no-store"
+    });
+
     if (!response.ok) throw new Error("API error");
 
     const data = await response.json();
@@ -193,6 +175,7 @@ async function loadPackages() {
 
   try {
     const response = await fetch(`${API}/packages`);
+
     if (!response.ok) throw new Error("API error");
 
     const packages = await response.json();
@@ -213,39 +196,96 @@ async function loadPackages() {
   }
 }
 
-// DISPLAY VLESS SERVERS
-function loadVlessServers() {
+// LOAD VLESS SERVERS — LOGIN REQUIRED
+async function loadVlessServers() {
   const container =
     document.getElementById("vless-servers") ||
     document.getElementById("servers");
 
   if (!container) return;
 
-  container.innerHTML = vlessServers.map((item, index) => `
-    <div class="package vless-card">
-      <h3>🌐 ${escapeHTML(item.country)} SERVER</h3>
-      <h4>${escapeHTML(item.name)}</h4>
-      <p>Protocol: VLESS</p>
-      <p>Security: TLS / WS</p>
-      <p class="muted">Status: NOT TESTED</p>
+  vlessServers = [];
 
-      <button type="button" data-copy="${index}">
-        COPY CONFIG
-      </button>
+  container.innerHTML = `
+    <p class="muted">
+      Checking account access...
+    </p>
+  `;
 
-      <button type="button"
-        class="import-btn"
-        data-import="${index}">
-        IMPORT VLESS
-      </button>
-    </div>
-  `).join("");
+  try {
+    const response = await fetch(`${API}/vless-servers`, {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (response.status === 401) {
+      container.innerHTML = `
+        <div class="package">
+          <h3>🔒 LOGIN REQUIRED</h3>
+          <p>Please login with Telegram to access VLESS servers.</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Unable to load servers");
+    }
+
+    const data = await response.json();
+
+    if (!data.authenticated || !Array.isArray(data.servers)) {
+      throw new Error("Invalid server response");
+    }
+
+    vlessServers = data.servers;
+
+    if (vlessServers.length === 0) {
+      container.textContent = "No servers available.";
+      return;
+    }
+
+    container.innerHTML = vlessServers.map((item, index) => `
+      <div class="package vless-card">
+        <h3>🌐 ${escapeHTML(item.country)} SERVER</h3>
+        <h4>${escapeHTML(item.name)}</h4>
+        <p>Protocol: VLESS</p>
+        <p>Security: TLS / WS</p>
+        <p class="muted">Status: DEMO ONLY</p>
+
+        <button type="button" data-copy="${index}">
+          COPY CONFIG
+        </button>
+
+        <button
+          type="button"
+          class="import-btn"
+          data-import="${index}">
+          IMPORT VLESS
+        </button>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    vlessServers = [];
+
+    container.innerHTML = `
+      <p class="muted">
+        Unable to load VLESS servers. Please refresh.
+      </p>
+    `;
+  }
 }
 
 // COPY CONFIG
 async function copyVlessConfig(index) {
   const item = vlessServers[index];
-  if (!item) return;
+
+  if (!item || !item.config) {
+    alert("Server unavailable. Please login again.");
+    return;
+  }
 
   try {
     await navigator.clipboard.writeText(item.config);
@@ -253,6 +293,7 @@ async function copyVlessConfig(index) {
 
   } catch {
     const textarea = document.createElement("textarea");
+
     textarea.value = item.config;
     textarea.style.position = "fixed";
     textarea.style.opacity = "0";
@@ -269,10 +310,14 @@ async function copyVlessConfig(index) {
   }
 }
 
-// IMPORT CONFIG INTO COMPATIBLE APP
+// IMPORT CONFIG
 function importVlessConfig(index) {
   const item = vlessServers[index];
-  if (!item) return;
+
+  if (!item || !item.config) {
+    alert("Server unavailable. Please login again.");
+    return;
+  }
 
   window.location.href = item.config;
 }
@@ -308,6 +353,10 @@ async function generateConfig() {
 
     const data = await response.json();
 
+    if (response.status === 401) {
+      throw new Error("Please login before generating config.");
+    }
+
     if (!response.ok) {
       throw new Error(data.error || "Generation failed");
     }
@@ -330,7 +379,7 @@ async function generateConfig() {
 }
 
 // INITIALIZE
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("generate")
     ?.addEventListener("click", generateConfig);
 
@@ -354,8 +403,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  loadProfile();
   loadStatus();
   loadPackages();
-  loadVlessServers();
+
+  const authenticated = await loadProfile();
+
+  if (authenticated) {
+    await loadVlessServers();
+  } else if (serverList) {
+    serverList.innerHTML = `
+      <div class="package">
+        <h3>🔒 LOGIN REQUIRED</h3>
+        <p>Please login with Telegram to access VLESS servers.</p>
+      </div>
+    `;
+  }
 });
