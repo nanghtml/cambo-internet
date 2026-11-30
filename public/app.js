@@ -16,7 +16,15 @@ const COUNTRY_FLAGS = {
   GLOBE: `<svg class="flag-icon" viewBox="0 0 24 24" fill="none" stroke="#39dcff" stroke-width="2" aria-label="Server"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>`
 };
 
-const LOCK_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffc45b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+// UI ICONS
+const ICONS = {
+  lock: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  shield: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#39dcff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  bolt: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  download: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
+};
 
 function getCountryFlagSVG(countryValue) {
   const raw = String(countryValue || "").trim().toUpperCase();
@@ -46,6 +54,17 @@ function escapeHTML(value) {
     '"': "&quot;",
     "'": "&#039;"
   })[char]);
+}
+
+function renderLockedCard(container) {
+  if (!container) return;
+  container.innerHTML = `
+    <div class="locked-state">
+      <div class="locked-icon-circle">${ICONS.lock}</div>
+      <h3>LOGIN REQUIRED</h3>
+      <p>Please login with Telegram above to unlock and view VLESS servers.</p>
+    </div>
+  `;
 }
 
 // TELEGRAM LOGIN / PROFILE
@@ -86,32 +105,27 @@ async function loadProfile() {
       if (name) name.textContent = fullName;
 
       if (username) {
-        username.textContent =
-          `Telegram ID: ${user.telegram_id || "N/A"}`;
+        username.textContent = `Telegram ID: ${user.telegram_id || "N/A"}`;
       }
 
       if (role) {
-        role.textContent =
-          String(user.role || "client").toUpperCase();
+        role.textContent = String(user.role || "client").toUpperCase();
       }
 
       if (packageName) {
-        packageName.textContent =
-          String(user.package || "FREE").toUpperCase();
+        packageName.textContent = String(user.package || "FREE").toUpperCase();
       }
 
       if (photo) {
         const photoURL = user.photo_url || "";
-
         photo.src = photoURL.startsWith("https://")
           ? photoURL
-          : "";
-
+          : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2339dcff'><circle cx='12' cy='8' r='4'/><path d='M4 20c0-4 4-6 8-6s8 2 8 6'/></svg>";
         photo.alt = "Telegram Profile";
       }
 
       if (message) {
-        message.textContent = "Account connected successfully.";
+        message.textContent = "Account connected & verified.";
       }
 
       return true;
@@ -121,7 +135,7 @@ async function loadProfile() {
     if (loggedIn) loggedIn.hidden = true;
 
     if (message) {
-      message.textContent = "Please login to access your account.";
+      message.textContent = "Please login with Telegram to access your account.";
     }
 
     return false;
@@ -131,8 +145,7 @@ async function loadProfile() {
     if (loggedIn) loggedIn.hidden = true;
 
     if (message) {
-      message.textContent =
-        "Unable to check login status. Please refresh.";
+      message.textContent = "Unable to check login status. Please refresh.";
     }
 
     return false;
@@ -166,7 +179,7 @@ async function logout() {
 
     if (button) {
       button.disabled = false;
-      button.textContent = "Logout";
+      button.textContent = "Logout Account";
     }
   }
 }
@@ -175,7 +188,7 @@ async function logout() {
 async function loadStatus() {
   const server = document.getElementById("server");
   const mode = document.getElementById("mode");
-  const status = document.getElementById("vpnStatus");
+  const statusSpan = document.querySelector("#vpnStatus span") || document.getElementById("vpnStatus");
 
   try {
     const response = await fetch(`${API}/status`, {
@@ -189,15 +202,14 @@ async function loadStatus() {
     if (server) server.textContent = data.vpnServer;
     if (mode) mode.textContent = `MODE: ${data.mode}`;
 
-    if (status) {
-      status.textContent =
-        `SERVER: ${data.vpnServer} | MODE: ${data.mode}`;
+    if (statusSpan) {
+      statusSpan.textContent = `SERVER: ${data.vpnServer}  •  MODE: ${data.mode}`;
     }
 
   } catch {
     if (server) server.textContent = "API OFFLINE";
     if (mode) mode.textContent = "Unable to connect";
-    if (status) status.textContent = "VPN API OFFLINE";
+    if (statusSpan) statusSpan.textContent = "VPN API OFFLINE";
   }
 }
 
@@ -240,9 +252,9 @@ async function loadVlessServers() {
   vlessServers = [];
 
   container.innerHTML = `
-    <p class="muted">
-      Checking account access...
-    </p>
+    <div class="locked-state">
+      <p>Checking account access...</p>
+    </div>
   `;
 
   try {
@@ -253,12 +265,7 @@ async function loadVlessServers() {
     });
 
     if (response.status === 401) {
-      container.innerHTML = `
-        <div class="package">
-          <h3>${LOCK_ICON}LOGIN REQUIRED</h3>
-          <p>Please login with Telegram to access VLESS servers.</p>
-        </div>
-      `;
+      renderLockedCard(container);
       return;
     }
 
@@ -275,47 +282,55 @@ async function loadVlessServers() {
     vlessServers = data.servers;
 
     if (vlessServers.length === 0) {
-      container.textContent = "No servers available.";
+      container.innerHTML = `<div class="locked-state"><p>No servers available right now.</p></div>`;
       return;
     }
 
     container.innerHTML = vlessServers.map((item, index) => `
-      <div class="package vless-card">
-        <h3 style="display:flex;align-items:center;gap:8px;">
-          ${getCountryFlagSVG(item.country)}
-          <span>${escapeHTML(item.country)} SERVER</span>
-        </h3>
-        <h4>${escapeHTML(item.name)}</h4>
-        <p>Protocol: VLESS</p>
-        <p>Security: TLS / WS</p>
-        <p class="muted">Status: DEMO ONLY</p>
+      <div class="vless-card">
+        <div>
+          <div class="server-card-top">
+            <div class="server-country-wrap">
+              ${getCountryFlagSVG(item.country)}
+              <span>${escapeHTML(item.country)} SERVER</span>
+            </div>
+            <span class="server-status-pill">● READY</span>
+          </div>
 
-        <button type="button" data-copy="${index}">
-          COPY CONFIG
-        </button>
+          <h4>${escapeHTML(item.name)}</h4>
 
-        <button
-          type="button"
-          class="import-btn"
-          data-import="${index}">
-          IMPORT VLESS
-        </button>
+          <div class="server-specs">
+            <span class="spec-chip">${ICONS.bolt} VLESS</span>
+            <span class="spec-chip">${ICONS.shield} TLS / WS</span>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <button type="button" class="btn-card btn-copy" data-copy="${index}">
+            ${ICONS.copy}
+            <span>COPY</span>
+          </button>
+
+          <button type="button" class="btn-card btn-import" data-import="${index}">
+            ${ICONS.download}
+            <span>IMPORT</span>
+          </button>
+        </div>
       </div>
     `).join("");
 
   } catch (error) {
     vlessServers = [];
-
     container.innerHTML = `
-      <p class="muted">
-        Unable to load VLESS servers. Please refresh.
-      </p>
+      <div class="locked-state">
+        <p>Unable to load VLESS servers. Please refresh.</p>
+      </div>
     `;
   }
 }
 
-// COPY CONFIG
-async function copyVlessConfig(index) {
+// COPY CONFIG WITH VISUAL FEEDBACK
+async function copyVlessConfig(index, buttonEl) {
   const item = vlessServers[index];
 
   if (!item || !item.config) {
@@ -323,26 +338,31 @@ async function copyVlessConfig(index) {
     return;
   }
 
+  let success = false;
   try {
     await navigator.clipboard.writeText(item.config);
-    alert("VLESS Config copied!");
-
+    success = true;
   } catch {
     const textarea = document.createElement("textarea");
-
     textarea.value = item.config;
     textarea.style.position = "fixed";
     textarea.style.opacity = "0";
-
     document.body.appendChild(textarea);
     textarea.select();
-
-    const copied = document.execCommand("copy");
+    success = document.execCommand("copy");
     textarea.remove();
+  }
 
-    alert(copied
-      ? "VLESS Config copied!"
-      : "Copy failed. Please try again.");
+  if (success && buttonEl) {
+    const originalHTML = buttonEl.innerHTML;
+    buttonEl.classList.add("copied");
+    buttonEl.innerHTML = `${ICONS.check}<span>COPIED!</span>`;
+    setTimeout(() => {
+      buttonEl.classList.remove("copied");
+      buttonEl.innerHTML = originalHTML;
+    }, 1800);
+  } else if (!success) {
+    alert("Copy failed. Please try again.");
   }
 }
 
@@ -358,67 +378,8 @@ function importVlessConfig(index) {
   window.location.href = item.config;
 }
 
-// GENERATE DEMO CONFIG
-async function generateConfig() {
-  const result = document.getElementById("result");
-  const button = document.getElementById("generate");
-
-  if (!result || !button) return;
-
-  button.disabled = true;
-  button.textContent = "GENERATING...";
-
-  try {
-    const protocol =
-      document.getElementById("protocol")?.value;
-
-    const security =
-      document.getElementById("security")?.value;
-
-    const response = await fetch(`${API}/config`, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        protocol,
-        security
-      })
-    });
-
-    const data = await response.json();
-
-    if (response.status === 401) {
-      throw new Error("Please login before generating config.");
-    }
-
-    if (!response.ok) {
-      throw new Error(data.error || "Generation failed");
-    }
-
-    result.textContent =
-      JSON.stringify(data, null, 2);
-
-    if (data.mode === "DEMO") {
-      result.textContent +=
-        "\n\nDEMO ONLY - NOT A REAL VPN CONNECTION";
-    }
-
-  } catch (error) {
-    result.textContent = error.message;
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "GENERATE CONFIG";
-  }
-}
-
 // INITIALIZE
 document.addEventListener("DOMContentLoaded", async () => {
-  document.getElementById("generate")
-    ?.addEventListener("click", generateConfig);
-
   document.getElementById("logoutBtn")
     ?.addEventListener("click", logout);
 
@@ -431,7 +392,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const importButton = event.target.closest("[data-import]");
 
     if (copyButton) {
-      copyVlessConfig(Number(copyButton.dataset.copy));
+      copyVlessConfig(Number(copyButton.dataset.copy), copyButton);
     }
 
     if (importButton) {
@@ -446,12 +407,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (authenticated) {
     await loadVlessServers();
-  } else if (serverList) {
-    serverList.innerHTML = `
-      <div class="package">
-        <h3>${LOCK_ICON}LOGIN REQUIRED</h3>
-        <p>Please login with Telegram to access VLESS servers.</p>
-      </div>
-    `;
+  } else {
+    renderLockedCard(serverList);
   }
 });
