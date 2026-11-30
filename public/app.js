@@ -1,9 +1,7 @@
 const API = "/api";
-
-// VLESS SERVER DATA — LOAD FROM PROTECTED API
 let vlessServers = [];
 
-// COUNTRY FLAGS (SVG)
+// ទង់ជាតិប្រទេស (SVG)
 const COUNTRY_FLAGS = {
   KH: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="Cambodia"><rect width="30" height="20" fill="#032ea1"/><rect y="5" width="30" height="10" fill="#e00025"/><path fill="#ffffff" d="M7 13h16v1.5H7zm2-3h2v3H9zm3-2h2v5h-2zm3-2.5h2V13h-2zm3 2.5h2v5h-2zm3 2h2v3h-2z"/></svg>`,
   SG: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="Singapore"><rect width="30" height="10" fill="#ef3340"/><rect y="10" width="30" height="10" fill="#ffffff"/><circle cx="8.5" cy="5" r="3.4" fill="#ffffff"/><circle cx="10" cy="5" r="3.1" fill="#ef3340"/><circle cx="10.5" cy="3.6" r="0.8" fill="#ffffff"/><circle cx="12" cy="4.7" r="0.8" fill="#ffffff"/><circle cx="11.5" cy="6.4" r="0.8" fill="#ffffff"/><circle cx="9.6" cy="6.4" r="0.8" fill="#ffffff"/><circle cx="9.1" cy="4.7" r="0.8" fill="#ffffff"/></svg>`,
@@ -13,17 +11,18 @@ const COUNTRY_FLAGS = {
   VN: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="Vietnam"><rect width="30" height="20" fill="#da251d"/><polygon fill="#ffff00" points="15,4.5 16.7,9.5 22,9.5 17.7,12.6 19.3,17.6 15,14.5 10.7,17.6 12.3,12.6 8,9.5 13.3,9.5"/></svg>`,
   MY: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="Malaysia"><rect width="30" height="20" fill="#ffffff"/><rect y="0" width="30" height="1.43" fill="#cc0001"/><rect y="2.86" width="30" height="1.43" fill="#cc0001"/><rect y="5.71" width="30" height="1.43" fill="#cc0001"/><rect y="8.57" width="30" height="1.43" fill="#cc0001"/><rect y="11.43" width="30" height="1.43" fill="#cc0001"/><rect y="14.29" width="30" height="1.43" fill="#cc0001"/><rect y="17.14" width="30" height="1.43" fill="#cc0001"/><rect width="15" height="11.43" fill="#010066"/><circle cx="7.5" cy="5.7" r="3.2" fill="#ffcc00"/><circle cx="8.6" cy="5.7" r="2.7" fill="#010066"/></svg>`,
   KR: `<svg class="flag-icon" viewBox="0 0 30 20" aria-label="South Korea"><rect width="30" height="20" fill="#ffffff"/><circle cx="15" cy="10" r="4.5" fill="#cd2e3a"/><path d="M10.5 10a2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 1 4.5 0 4.5 4.5 0 0 1-9 0z" fill="#0047a0"/></svg>`,
-  GLOBE: `<svg class="flag-icon" viewBox="0 0 24 24" fill="none" stroke="#39dcff" stroke-width="2" aria-label="Server"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>`
+  GLOBE: `<svg class="flag-icon" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" aria-label="Server"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>`
 };
 
-// UI ICONS
+// ICONS ស្អាតៗ
 const ICONS = {
-  lock: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
-  shield: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#39dcff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-  bolt: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-  copy: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
-  check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
-  download: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
+  lock: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  bolt: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  shield: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  copy: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  check: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  qr: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>`,
+  import: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
 };
 
 function getCountryFlagSVG(countryValue) {
@@ -40,12 +39,10 @@ function getCountryFlagSVG(countryValue) {
   };
 
   if (aliasMap[raw]) return COUNTRY_FLAGS[aliasMap[raw]];
-
   const matchedKey = Object.keys(aliasMap).find(key => raw.includes(key));
   return matchedKey ? COUNTRY_FLAGS[aliasMap[matchedKey]] : COUNTRY_FLAGS.GLOBE;
 }
 
-// SAFE HTML
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -56,18 +53,18 @@ function escapeHTML(value) {
   })[char]);
 }
 
-function renderLockedCard(container) {
+function renderLockedState(container) {
   if (!container) return;
   container.innerHTML = `
-    <div class="locked-state">
-      <div class="locked-icon-circle">${ICONS.lock}</div>
-      <h3>LOGIN REQUIRED</h3>
-      <p>Please login with Telegram above to unlock and view VLESS servers.</p>
+    <div class="empty-box">
+      <div class="lock-circle">${ICONS.lock}</div>
+      <h3>តម្រូវឱ្យចូលគណនីជាមុន</h3>
+      <p>សូមចុចប៊ូតុង <strong>«ចូលប្រើតាមរយៈ Telegram»</strong> ខាងលើ ដើម្បីបង្ហាញបញ្ជី Server VPN ទាំងអស់។</p>
     </div>
   `;
 }
 
-// TELEGRAM LOGIN / PROFILE
+// ពិនិត្យគណនី TELEGRAM
 async function loadProfile() {
   const loggedOut = document.getElementById("loggedOut");
   const loggedIn = document.getElementById("loggedIn");
@@ -79,9 +76,7 @@ async function loadProfile() {
       cache: "no-store"
     });
 
-    if (!response.ok) {
-      throw new Error("Unable to check account");
-    }
+    if (!response.ok) throw new Error("Unable to check account");
 
     const data = await response.json();
 
@@ -91,10 +86,7 @@ async function loadProfile() {
       if (loggedOut) loggedOut.hidden = true;
       if (loggedIn) loggedIn.hidden = false;
 
-      const fullName = [
-        user.first_name,
-        user.last_name
-      ].filter(Boolean).join(" ") || "Telegram User";
+      const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ") || "អ្នកប្រើប្រាស់ Telegram";
 
       const name = document.getElementById("profileName");
       const username = document.getElementById("profileUsername");
@@ -103,63 +95,42 @@ async function loadProfile() {
       const photo = document.getElementById("profilePhoto");
 
       if (name) name.textContent = fullName;
-
-      if (username) {
-        username.textContent = `Telegram ID: ${user.telegram_id || "N/A"}`;
-      }
-
-      if (role) {
-        role.textContent = String(user.role || "client").toUpperCase();
-      }
-
-      if (packageName) {
-        packageName.textContent = String(user.package || "FREE").toUpperCase();
-      }
+      if (username) username.textContent = `Telegram ID: ${user.telegram_id || "N/A"}`;
+      if (role) role.textContent = String(user.role || "client").toUpperCase();
+      if (packageName) packageName.textContent = String(user.package || "FREE").toUpperCase();
 
       if (photo) {
         const photoURL = user.photo_url || "";
         photo.src = photoURL.startsWith("https://")
           ? photoURL
-          : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2339dcff'><circle cx='12' cy='8' r='4'/><path d='M4 20c0-4 4-6 8-6s8 2 8 6'/></svg>";
-        photo.alt = "Telegram Profile";
+          : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2338bdf8'><circle cx='12' cy='8' r='4'/><path d='M4 20c0-4 4-6 8-6s8 2 8 6'/></svg>";
+        photo.alt = "រូបភាពគណនី";
       }
 
-      if (message) {
-        message.textContent = "Account connected & verified.";
-      }
-
+      if (message) message.textContent = "គណនីរបស់អ្នកបានភ្ជាប់ដោយជោគជ័យ។";
       return true;
     }
 
     if (loggedOut) loggedOut.hidden = false;
     if (loggedIn) loggedIn.hidden = true;
-
-    if (message) {
-      message.textContent = "Please login with Telegram to access your account.";
-    }
-
+    if (message) message.textContent = "សូមចូលប្រើប្រាស់គណនីដើម្បីទទួលបានសេវាកម្ម។";
     return false;
 
-  } catch (error) {
+  } catch {
     if (loggedOut) loggedOut.hidden = false;
     if (loggedIn) loggedIn.hidden = true;
-
-    if (message) {
-      message.textContent = "Unable to check login status. Please refresh.";
-    }
-
+    if (message) message.textContent = "មិនអាចពិនិត្យស្ថានភាពគណនីបានទេ សូមផ្ទុកទំព័រឡើងវិញ។";
     return false;
   }
 }
 
-// LOGOUT
+// ចាកចេញ (LOGOUT)
 async function logout() {
   const button = document.getElementById("logoutBtn");
+  const span = button?.querySelector("span");
 
-  if (button) {
-    button.disabled = true;
-    button.textContent = "LOGGING OUT...";
-  }
+  if (button) button.disabled = true;
+  if (span) span.textContent = "កំពុងចាកចេញ...";
 
   try {
     const response = await fetch("/auth/logout", {
@@ -168,94 +139,39 @@ async function logout() {
       cache: "no-store"
     });
 
-    if (!response.ok) {
-      throw new Error("Logout failed");
-    }
-
+    if (!response.ok) throw new Error("Logout failed");
     window.location.href = "/";
-
   } catch {
-    alert("Logout failed. Please try again.");
-
-    if (button) {
-      button.disabled = false;
-      button.textContent = "Logout Account";
-    }
+    alert("ការចាកចេញមានបញ្ហា សូមព្យាយាមម្តងទៀត។");
+    if (button) button.disabled = false;
+    if (span) span.textContent = "ចាកចេញពីគណនី (Logout)";
   }
 }
 
-// LOAD SERVER STATUS
+// ពិនិត្យស្ថានភាព SERVER
 async function loadStatus() {
-  const server = document.getElementById("server");
-  const mode = document.getElementById("mode");
-  const statusSpan = document.querySelector("#vpnStatus span") || document.getElementById("vpnStatus");
+  const statusSpan = document.querySelector("#vpnStatus span");
 
   try {
-    const response = await fetch(`${API}/status`, {
-      cache: "no-store"
-    });
-
+    const response = await fetch(`${API}/status`, { cache: "no-store" });
     if (!response.ok) throw new Error("API error");
 
     const data = await response.json();
-
-    if (server) server.textContent = data.vpnServer;
-    if (mode) mode.textContent = `MODE: ${data.mode}`;
-
     if (statusSpan) {
-      statusSpan.textContent = `SERVER: ${data.vpnServer}  •  MODE: ${data.mode}`;
+      statusSpan.textContent = `ម៉ាស៊ីនមេ៖ ${data.vpnServer}  •  ប្រព័ន្ធ៖ ${data.mode}`;
     }
-
   } catch {
-    if (server) server.textContent = "API OFFLINE";
-    if (mode) mode.textContent = "Unable to connect";
-    if (statusSpan) statusSpan.textContent = "VPN API OFFLINE";
+    if (statusSpan) statusSpan.textContent = "មិនអាចភ្ជាប់ទៅកាន់ VPN API បានទេ";
   }
 }
 
-// LOAD PACKAGES
-async function loadPackages() {
-  const container = document.getElementById("packages");
-  if (!container) return;
-
-  try {
-    const response = await fetch(`${API}/packages`);
-
-    if (!response.ok) throw new Error("API error");
-
-    const packages = await response.json();
-
-    container.innerHTML = packages.map(item => `
-      <div class="package">
-        <h3>${escapeHTML(item.name)}</h3>
-        <h2>$${Number(item.price)}</h2>
-        <p>${Number(item.days)} Days</p>
-        ${(Array.isArray(item.features) ? item.features : [])
-          .map(feature => `<p>✓ ${escapeHTML(feature)}</p>`)
-          .join("")}
-      </div>
-    `).join("");
-
-  } catch {
-    container.textContent = "Unable to load packages.";
-  }
-}
-
-// LOAD VLESS SERVERS — LOGIN REQUIRED
+// ទាញយកបញ្ជី VLESS SERVERS
 async function loadVlessServers() {
-  const container =
-    document.getElementById("vless-servers") ||
-    document.getElementById("servers");
-
+  const container = document.getElementById("vless-servers") || document.getElementById("servers");
   if (!container) return;
 
   vlessServers = [];
-
-  container.innerHTML = `
-    <div class="locked-state">
-      <p>Checking account access...</p>
-    </div>
-  `;
+  container.innerHTML = `<div class="empty-box"><p>កំពុងទាញយកបញ្ជី Server...</p></div>`;
 
   try {
     const response = await fetch(`${API}/vless-servers`, {
@@ -265,16 +181,13 @@ async function loadVlessServers() {
     });
 
     if (response.status === 401) {
-      renderLockedCard(container);
+      renderLockedState(container);
       return;
     }
 
-    if (!response.ok) {
-      throw new Error("Unable to load servers");
-    }
+    if (!response.ok) throw new Error("Unable to load servers");
 
     const data = await response.json();
-
     if (!data.authenticated || !Array.isArray(data.servers)) {
       throw new Error("Invalid server response");
     }
@@ -282,61 +195,61 @@ async function loadVlessServers() {
     vlessServers = data.servers;
 
     if (vlessServers.length === 0) {
-      container.innerHTML = `<div class="locked-state"><p>No servers available right now.</p></div>`;
+      container.innerHTML = `<div class="empty-box"><p>មិនទាន់មាន Server នៅឡើយទេ។</p></div>`;
       return;
     }
 
     container.innerHTML = vlessServers.map((item, index) => `
       <div class="vless-card">
         <div>
-          <div class="server-card-top">
-            <div class="server-country-wrap">
+          <div class="card-top-row">
+            <div class="country-pill">
               ${getCountryFlagSVG(item.country)}
-              <span>${escapeHTML(item.country)} SERVER</span>
+              <span>${escapeHTML(item.country)}</span>
             </div>
-            <span class="server-status-pill">● READY</span>
+            <span class="ready-badge">● រួចរាល់</span>
           </div>
 
-          <h4>${escapeHTML(item.name)}</h4>
+          <h4 class="server-name">${escapeHTML(item.name)}</h4>
 
-          <div class="server-specs">
-            <span class="spec-chip">${ICONS.bolt} VLESS</span>
-            <span class="spec-chip">${ICONS.shield} TLS / WS</span>
+          <div class="tags-row">
+            <span class="tech-tag">${ICONS.bolt} VLESS</span>
+            <span class="tech-tag">${ICONS.shield} TLS / WS</span>
           </div>
         </div>
 
-        <div class="card-actions">
-          <button type="button" class="btn-card btn-copy" data-copy="${index}">
+        <div class="action-buttons">
+          <button type="button" class="btn-action btn-copy" data-copy="${index}" title="ចម្លងកូដ">
             ${ICONS.copy}
-            <span>COPY</span>
+            <span>ចម្លង</span>
           </button>
 
-          <button type="button" class="btn-card btn-import" data-import="${index}">
-            ${ICONS.download}
-            <span>IMPORT</span>
+          <button type="button" class="btn-action btn-qr" data-qr="${index}" title="បង្ហាញ QR Code">
+            ${ICONS.qr}
+          </button>
+
+          <button type="button" class="btn-action btn-import" data-import="${index}" title="នាំចូលកម្មវិធី VPN">
+            ${ICONS.import}
+            <span>ភ្ជាប់ផ្ទាល់</span>
           </button>
         </div>
       </div>
     `).join("");
 
-  } catch (error) {
+  } catch {
     vlessServers = [];
     container.innerHTML = `
-      <div class="locked-state">
-        <p>Unable to load VLESS servers. Please refresh.</p>
+      <div class="empty-box">
+        <p>មិនអាចទាញយកបញ្ជី Server បានទេ សូមផ្ទុកទំព័រឡើងវិញ។</p>
       </div>
     `;
   }
 }
 
-// COPY CONFIG WITH VISUAL FEEDBACK
+// ចម្លងកូដ (COPY)
 async function copyVlessConfig(index, buttonEl) {
   const item = vlessServers[index];
-
-  if (!item || !item.config) {
-    alert("Server unavailable. Please login again.");
-    return;
-  }
+  if (!item || !item.config) return;
 
   let success = false;
   try {
@@ -354,60 +267,66 @@ async function copyVlessConfig(index, buttonEl) {
   }
 
   if (success && buttonEl) {
-    const originalHTML = buttonEl.innerHTML;
+    const oldHTML = buttonEl.innerHTML;
     buttonEl.classList.add("copied");
-    buttonEl.innerHTML = `${ICONS.check}<span>COPIED!</span>`;
+    buttonEl.innerHTML = `${ICONS.check}<span>បានចម្លង!</span>`;
     setTimeout(() => {
       buttonEl.classList.remove("copied");
-      buttonEl.innerHTML = originalHTML;
+      buttonEl.innerHTML = oldHTML;
     }, 1800);
-  } else if (!success) {
-    alert("Copy failed. Please try again.");
   }
 }
 
-// IMPORT CONFIG
+// បង្ហាញ QR CODE
+function showQrModal(index) {
+  const item = vlessServers[index];
+  const modal = document.getElementById("qrModal");
+  const qrImg = document.getElementById("qrImage");
+  const qrTitle = document.getElementById("qrServerTitle");
+
+  if (!item || !item.config || !modal || !qrImg) return;
+
+  if (qrTitle) qrTitle.textContent = `${item.name} (${item.country})`;
+  qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(item.config)}`;
+  modal.hidden = false;
+}
+
+// ភ្ជាប់ផ្ទាល់ (IMPORT)
 function importVlessConfig(index) {
   const item = vlessServers[index];
-
-  if (!item || !item.config) {
-    alert("Server unavailable. Please login again.");
-    return;
-  }
-
+  if (!item || !item.config) return;
   window.location.href = item.config;
 }
 
-// INITIALIZE
+// ចាប់ផ្តើមដំណើរការ
 document.addEventListener("DOMContentLoaded", async () => {
-  document.getElementById("logoutBtn")
-    ?.addEventListener("click", logout);
+  document.getElementById("logoutBtn")?.addEventListener("click", logout);
 
-  const serverList =
-    document.getElementById("vless-servers") ||
-    document.getElementById("servers");
+  const qrModal = document.getElementById("qrModal");
+  document.getElementById("closeQrBtn")?.addEventListener("click", () => {
+    if (qrModal) qrModal.hidden = true;
+  });
+  qrModal?.addEventListener("click", e => {
+    if (e.target === qrModal) qrModal.hidden = true;
+  });
 
+  const serverList = document.getElementById("vless-servers") || document.getElementById("servers");
   serverList?.addEventListener("click", event => {
-    const copyButton = event.target.closest("[data-copy]");
-    const importButton = event.target.closest("[data-import]");
+    const copyBtn = event.target.closest("[data-copy]");
+    const qrBtn = event.target.closest("[data-qr]");
+    const importBtn = event.target.closest("[data-import]");
 
-    if (copyButton) {
-      copyVlessConfig(Number(copyButton.dataset.copy), copyButton);
-    }
-
-    if (importButton) {
-      importVlessConfig(Number(importButton.dataset.import));
-    }
+    if (copyBtn) copyVlessConfig(Number(copyBtn.dataset.copy), copyBtn);
+    if (qrBtn) showQrModal(Number(qrBtn.dataset.qr));
+    if (importBtn) importVlessConfig(Number(importBtn.dataset.import));
   });
 
   loadStatus();
-  loadPackages();
-
   const authenticated = await loadProfile();
 
   if (authenticated) {
     await loadVlessServers();
   } else {
-    renderLockedCard(serverList);
+    renderLockedState(serverList);
   }
 });
