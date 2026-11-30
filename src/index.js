@@ -19,8 +19,6 @@ const packages = [
 const ISSUER = "https://oauth.telegram.org";
 const CALLBACK_PATH = "/auth/callback";
 const SESSION_COOKIE = "__Host-ci_session";
-const OAUTH_COOKIE = "__Host-ci_oauth";
-
 const encoder = new TextEncoder();
 
 function json(data, status = 200) {
@@ -36,25 +34,13 @@ function json(data, status = 200) {
 function redirect(url, headers = {}) {
   return new Response(null, {
     status: 302,
-    headers: {
-      Location: url,
-      ...headers
-    }
+    headers: { Location: url, ...headers }
   });
-}
-
-function randomToken(bytes = 32) {
-  const data = crypto.getRandomValues(new Uint8Array(bytes));
-  return base64url(data);
 }
 
 function base64url(data) {
   let binary = "";
-
-  for (const byte of data) {
-    binary += String.fromCharCode(byte);
-  }
-
+  for (const byte of data) binary += String.fromCharCode(byte);
   return btoa(binary)
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
@@ -62,71 +48,36 @@ function base64url(data) {
 }
 
 function decodeBase64url(value) {
-  const base64 = value
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
-
-  const padded = base64.padEnd(
-    Math.ceil(base64.length / 4) * 4,
-    "="
-  );
-
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
   const binary = atob(padded);
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
 
-  return Uint8Array.from(
-    binary,
-    char => char.charCodeAt(0)
-  );
+function randomToken(bytes = 32) {
+  return base64url(crypto.getRandomValues(new Uint8Array(bytes)));
 }
 
 async function sha256(value) {
-  return crypto.subtle.digest(
-    "SHA-256",
-    encoder.encode(value)
-  );
+  return crypto.subtle.digest("SHA-256", encoder.encode(value));
 }
 
 async function sha256Hex(value) {
   const hash = new Uint8Array(await sha256(value));
-
   return Array.from(hash)
     .map(byte => byte.toString(16).padStart(2, "0"))
     .join("");
 }
 
-async function signOAuthCookie(value, secret) {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    encoder.encode(value)
-  );
-
-  return base64url(new Uint8Array(signature));
-}
-
 function getCookie(request, name) {
   const cookies = request.headers.get("Cookie") || "";
-
   for (const part of cookies.split(";")) {
     const index = part.indexOf("=");
-
     if (index < 0) continue;
-
-    const key = part.slice(0, index).trim();
-
-    if (key === name) {
+    if (part.slice(0, index).trim() === name) {
       return part.slice(index + 1).trim();
     }
   }
-
   return null;
 }
 
@@ -138,87 +89,40 @@ function clearCookie(name) {
   return `${name}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
 }
 
-async function createOAuthCookie(state, verifier, nonce, secret) {
-  const payload = `${state}.${verifier}.${nonce}`;
-
-  const signature = await signOAuthCookie(
-    payload,
-    secret
-  );
-
-  return `${payload}.${signature}`;
-}
-
-async function verifyOAuthCookie(value, secret) {
-  if (!value) return null;
-
-  const parts = value.split(".");
-
-  if (parts.length !== 4) return null;
-
-  const [state, verifier, nonce, signature] = parts;
-
-  const payload = `${state}.${verifier}.${nonce}`;
-
-  const expected = await signOAuthCookie(
-    payload,
-    secret
-  );
-
-  if (signature !== expected) return null;
-
-  return { state, verifier, nonce };
-}
-
-// Verify Telegram ID Token signature and claims.
 async function verifyTelegramToken(idToken, clientId, expectedNonce) {
   const parts = idToken.split(".");
-
-  if (parts.length !== 3) {
-    throw new Error("Invalid ID token");
-  }
+  if (parts.length !== 3) throw new Error("Invalid ID token");
 
   const header = JSON.parse(
-    new TextDecoder().decode(
-      decodeBase64url(parts[0])
-    )
+    new TextDecoder().decode(decodeBase64url(parts[0]))
   );
-
   const claims = JSON.parse(
-    new TextDecoder().decode(
-      decodeBase64url(parts[1])
-    )
+    new TextDecoder().decode(decodeBase64url(parts[1]))
   );
 
   if (header.alg !== "RS256" || !header.kid) {
     throw new Error("Unsupported token algorithm");
   }
 
-  const jwksResponse = await fetch(
-    `${ISSUER}/.well-known/jwks.json`
-  );
-
+  const jwksResponse = await fetch(`${ISSUER}/.well-known/jwks.json`);
   if (!jwksResponse.ok) {
     throw new Error("Unable to get Telegram public keys");
   }
 
   const jwks = await jwksResponse.json();
-
-  const jwk = jwks.keys.find(
-    key => key.kid === header.kid && key.alg === "RS256"
+  const jwk = jwks.keys.find(key =>
+    key.kid === header.kid &&
+    key.alg === "RS256" &&
+    key.kty === "RSA" &&
+    (!key.use || key.use === "sig")
   );
 
-  if (!jwk) {
-    throw new Error("Telegram signing key not found");
-  }
+  if (!jwk) throw new Error("Telegram signing key not found");
 
   const publicKey = await crypto.subtle.importKey(
     "jwk",
     jwk,
-    {
-      name: "RSASSA-PKCS1-v1_5",
-      hash: "SHA-256"
-    },
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
     false,
     ["verify"]
   );
@@ -230,12 +134,9 @@ async function verifyTelegramToken(idToken, clientId, expectedNonce) {
     encoder.encode(`${parts[0]}.${parts[1]}`)
   );
 
-  if (!validSignature) {
-    throw new Error("Invalid Telegram signature");
-  }
+  if (!validSignature) throw new Error("Invalid Telegram signature");
 
   const now = Math.floor(Date.now() / 1000);
-
   const validAudience = Array.isArray(claims.aud)
     ? claims.aud.includes(clientId)
     : claims.aud === clientId;
@@ -243,9 +144,14 @@ async function verifyTelegramToken(idToken, clientId, expectedNonce) {
   if (
     claims.iss !== ISSUER ||
     !validAudience ||
+    typeof claims.exp !== "number" ||
+    !Number.isFinite(claims.exp) ||
     claims.exp <= now ||
+    typeof claims.iat !== "number" ||
+    !Number.isFinite(claims.iat) ||
     claims.iat > now + 60 ||
     claims.nonce !== expectedNonce ||
+    typeof claims.sub !== "string" ||
     !claims.sub
   ) {
     throw new Error("Invalid Telegram token claims");
@@ -264,138 +170,113 @@ async function verifyTelegramToken(idToken, clientId, expectedNonce) {
 
 async function startTelegramLogin(request, env) {
   if (!env.TELEGRAM_CLIENT_ID || !env.TELEGRAM_CLIENT_SECRET) {
-    return json({
-      error: "Telegram credentials are not configured"
-    }, 500);
+    return json({ error: "Telegram credentials are not configured" }, 500);
   }
 
-  const url = new URL(request.url);
+  try {
+    const url = new URL(request.url);
+    const state = randomToken();
+    const verifier = randomToken();
+    const nonce = randomToken();
 
-  const state = randomToken();
-  const verifier = randomToken();
-  const nonce = randomToken();
+    const stateHash = await sha256Hex(state);
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-  const challenge = base64url(
-    new Uint8Array(await sha256(verifier))
-  );
+    await env.DB.prepare(`
+      DELETE FROM telegram_oauth_states
+      WHERE expires_at <= ?
+    `).bind(new Date().toISOString()).run();
 
-  const callbackUrl =
-    `${url.origin}${CALLBACK_PATH}`;
+    await env.DB.prepare(`
+      INSERT INTO telegram_oauth_states
+        (state_hash, verifier, nonce, expires_at)
+      VALUES (?, ?, ?, ?)
+    `).bind(stateHash, verifier, nonce, expiresAt).run();
 
-  const authUrl = new URL(`${ISSUER}/auth`);
+    const challenge = base64url(
+      new Uint8Array(await sha256(verifier))
+    );
 
-  authUrl.searchParams.set(
-    "client_id",
-    env.TELEGRAM_CLIENT_ID
-  );
+    const callbackUrl = `${url.origin}${CALLBACK_PATH}`;
+    const authUrl = new URL(`${ISSUER}/auth`);
 
-  authUrl.searchParams.set(
-    "redirect_uri",
-    callbackUrl
-  );
+    authUrl.searchParams.set("client_id", env.TELEGRAM_CLIENT_ID);
+    authUrl.searchParams.set("redirect_uri", callbackUrl);
+    authUrl.searchParams.set("response_type", "code");
+    authUrl.searchParams.set("scope", "openid profile");
+    authUrl.searchParams.set("state", state);
+    authUrl.searchParams.set("nonce", nonce);
+    authUrl.searchParams.set("code_challenge", challenge);
+    authUrl.searchParams.set("code_challenge_method", "S256");
 
-  authUrl.searchParams.set(
-    "response_type",
-    "code"
-  );
-
-  authUrl.searchParams.set(
-    "scope",
-    "openid profile"
-  );
-
-  authUrl.searchParams.set("state", state);
-  authUrl.searchParams.set("nonce", nonce);
-
-  authUrl.searchParams.set(
-    "code_challenge",
-    challenge
-  );
-
-  authUrl.searchParams.set(
-    "code_challenge_method",
-    "S256"
-  );
-
-  const oauthCookie = await createOAuthCookie(
-    state,
-    verifier,
-    nonce,
-    env.TELEGRAM_CLIENT_SECRET
-  );
-
-  return redirect(authUrl.toString(), {
-    "Set-Cookie": cookieHeader(
-      OAUTH_COOKIE,
-      oauthCookie,
-      600
-    )
-  });
+    return redirect(authUrl.toString());
+  } catch (error) {
+    console.error("Telegram login start error:", error.message);
+    return json({ error: "Unable to start Telegram login" }, 500);
+  }
 }
 
 async function telegramCallback(request, env) {
   const url = new URL(request.url);
-
-  const clearOAuth = clearCookie(OAUTH_COOKIE);
-
   const code = url.searchParams.get("code");
   const returnedState = url.searchParams.get("state");
-  const oauthCookie = getCookie(request, OAUTH_COOKIE);
 
-  if (!code || !returnedState || !oauthCookie) {
-    return new Response("Invalid login request", {
-      status: 400,
-      headers: { "Set-Cookie": clearOAuth }
-    });
+  if (!code || !returnedState) {
+    return new Response("Invalid login request", { status: 400 });
   }
 
   try {
-    const transaction = await verifyOAuthCookie(
-      oauthCookie,
-      env.TELEGRAM_CLIENT_SECRET
-    );
-
-    if (
-      !transaction ||
-      transaction.state !== returnedState
-    ) {
-      throw new Error("Invalid OAuth state");
+    if (!env.TELEGRAM_CLIENT_ID || !env.TELEGRAM_CLIENT_SECRET) {
+      throw new Error("Telegram credentials are not configured");
     }
 
-    const callbackUrl =
-      `${url.origin}${CALLBACK_PATH}`;
+    const stateHash = await sha256Hex(returnedState);
+    const now = new Date().toISOString();
 
+    const transaction = await env.DB.prepare(`
+      SELECT verifier, nonce
+      FROM telegram_oauth_states
+      WHERE state_hash = ? AND expires_at > ?
+    `).bind(stateHash, now).first();
+
+    if (!transaction) {
+      throw new Error("OAuth state not found or expired");
+    }
+
+    // Consume the one-time OAuth state.
+    await env.DB.prepare(`
+      DELETE FROM telegram_oauth_states
+      WHERE state_hash = ?
+    `).bind(stateHash).run();
+
+    const callbackUrl = `${url.origin}${CALLBACK_PATH}`;
     const credentials = btoa(
       `${env.TELEGRAM_CLIENT_ID}:${env.TELEGRAM_CLIENT_SECRET}`
     );
 
-    const tokenResponse = await fetch(
-      `${ISSUER}/token`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          "Authorization": `Basic ${credentials}`
-        },
-        body: new URLSearchParams({
-          grant_type: "authorization_code",
-          code,
-          redirect_uri: callbackUrl,
-          client_id: env.TELEGRAM_CLIENT_ID,
-          code_verifier: transaction.verifier
-        })
-      }
-    );
+    const tokenResponse = await fetch(`${ISSUER}/token`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Authorization": `Basic ${credentials}`
+      },
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: callbackUrl,
+        client_id: env.TELEGRAM_CLIENT_ID,
+        code_verifier: transaction.verifier
+      })
+    });
 
     if (!tokenResponse.ok) {
+      const errorText = await tokenResponse.text();
+      console.error("Telegram token exchange failed:", errorText);
       throw new Error("Telegram token exchange failed");
     }
 
     const tokens = await tokenResponse.json();
-
-    if (!tokens.id_token) {
-      throw new Error("Telegram ID token missing");
-    }
+    if (!tokens.id_token) throw new Error("Telegram ID token missing");
 
     const profile = await verifyTelegramToken(
       tokens.id_token,
@@ -403,31 +284,17 @@ async function telegramCallback(request, env) {
       transaction.nonce
     );
 
-    const telegramId = String(profile.sub);
-
+    const telegramId = profile.sub;
     const username = `tg_${telegramId}`;
-
-    const passwordHash = await sha256Hex(
-      randomToken()
-    );
-
-    const firstName =
-      profile.given_name || profile.name || "";
-
-    const lastName =
-      profile.family_name || "";
-
-    const photoUrl =
-      profile.picture || "";
+    const passwordHash = await sha256Hex(randomToken());
+    const firstName = profile.given_name || profile.name || "";
+    const lastName = profile.family_name || "";
+    const photoUrl = profile.picture || "";
 
     await env.DB.prepare(`
       INSERT INTO users (
-        username,
-        password_hash,
-        telegram_id,
-        first_name,
-        last_name,
-        photo_url
+        username, password_hash, telegram_id,
+        first_name, last_name, photo_url
       )
       VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT(telegram_id)
@@ -445,109 +312,64 @@ async function telegramCallback(request, env) {
     ).run();
 
     const user = await env.DB.prepare(`
-      SELECT id FROM users
-      WHERE telegram_id = ?
+      SELECT id FROM users WHERE telegram_id = ?
     `).bind(telegramId).first();
 
-    if (!user) {
-      throw new Error("Unable to create user");
-    }
+    if (!user) throw new Error("Unable to create user");
 
-    const sessionToken = randomToken(32);
+    const sessionToken = randomToken();
     const sessionId = await sha256Hex(sessionToken);
-
     const expiresAt = new Date(
       Date.now() + 30 * 24 * 60 * 60 * 1000
     ).toISOString();
 
     await env.DB.prepare(`
-      INSERT INTO sessions (
-        id,
-        user_id,
-        expires_at
-      )
+      INSERT INTO sessions (id, user_id, expires_at)
       VALUES (?, ?, ?)
-    `).bind(
-      sessionId,
-      user.id,
-      expiresAt
-    ).run();
+    `).bind(sessionId, user.id, expiresAt).run();
 
     const headers = new Headers();
-
     headers.append(
       "Set-Cookie",
       cookieHeader(SESSION_COOKIE, sessionToken, 2592000)
     );
-
-    headers.append("Set-Cookie", clearOAuth);
-
     headers.set("Location", "/");
+    headers.set("Cache-Control", "no-store");
 
-    return new Response(null, {
-      status: 302,
-      headers
-    });
+    return new Response(null, { status: 302, headers });
 
   } catch (error) {
     console.error("Telegram login error:", error.message);
-
-    return new Response(
-      "Telegram login failed. Please try again.",
-      {
-        status: 401,
-        headers: {
-          "Content-Type": "text/plain; charset=UTF-8",
-          "Set-Cookie": clearOAuth,
-          "Cache-Control": "no-store"
-        }
+    return new Response("Telegram login failed. Please try again.", {
+      status: 401,
+      headers: {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Cache-Control": "no-store"
       }
-    );
+    });
   }
 }
 
 async function getCurrentUser(request, env) {
   const token = getCookie(request, SESSION_COOKIE);
-
-  if (!token) {
-    return json({
-      authenticated: false,
-      user: null
-    });
-  }
+  if (!token) return json({ authenticated: false, user: null });
 
   const sessionId = await sha256Hex(token);
-
   const now = new Date().toISOString();
 
   const user = await env.DB.prepare(`
     SELECT
-      users.id,
-      users.username,
-      users.telegram_id,
-      users.first_name,
-      users.last_name,
-      users.photo_url,
-      users.role,
-      users.package,
-      users.expires_at
+      users.id, users.username, users.telegram_id,
+      users.first_name, users.last_name, users.photo_url,
+      users.role, users.package, users.expires_at
     FROM sessions
     JOIN users ON users.id = sessions.user_id
-    WHERE sessions.id = ?
-      AND sessions.expires_at > ?
+    WHERE sessions.id = ? AND sessions.expires_at > ?
   `).bind(sessionId, now).first();
 
-  if (!user) {
-    return json({
-      authenticated: false,
-      user: null
-    });
-  }
+  if (!user) return json({ authenticated: false, user: null });
 
-  return json({
-    authenticated: true,
-    user
-  });
+  return json({ authenticated: true, user });
 }
 
 async function logout(request, env) {
@@ -555,10 +377,9 @@ async function logout(request, env) {
 
   if (token) {
     const sessionId = await sha256Hex(token);
-
-    await env.DB.prepare(`
-      DELETE FROM sessions WHERE id = ?
-    `).bind(sessionId).run();
+    await env.DB.prepare(
+      "DELETE FROM sessions WHERE id = ?"
+    ).bind(sessionId).run();
   }
 
   return redirect("/", {
@@ -571,7 +392,6 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // Telegram Login
     if (path === "/auth/telegram" && request.method === "GET") {
       return startTelegramLogin(request, env);
     }
@@ -580,16 +400,14 @@ export default {
       return telegramCallback(request, env);
     }
 
-    if (path === "/auth/logout") {
+    if (path === "/auth/logout" && request.method === "GET") {
       return logout(request, env);
     }
 
-    // Current User
     if (path === "/api/me" && request.method === "GET") {
       return getCurrentUser(request, env);
     }
 
-    // Server Status
     if (path === "/api/status" && request.method === "GET") {
       return json({
         name: "CAMBO INTERNET",
@@ -599,12 +417,10 @@ export default {
       });
     }
 
-    // Packages
     if (path === "/api/packages" && request.method === "GET") {
       return json(packages);
     }
 
-    // Demo Configuration
     if (path === "/api/config" && request.method === "POST") {
       let body;
 
@@ -614,13 +430,8 @@ export default {
         return json({ error: "Invalid JSON request" }, 400);
       }
 
-      const protocol = String(
-        body.protocol || ""
-      ).toUpperCase();
-
-      const security = String(
-        body.security || ""
-      ).toUpperCase();
+      const protocol = String(body.protocol || "").toUpperCase();
+      const security = String(body.security || "").toUpperCase();
 
       if (!["VLESS", "VMESS"].includes(protocol)) {
         return json({ error: "Invalid protocol" }, 400);
