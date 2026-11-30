@@ -1,5 +1,9 @@
 const API = "/api";
 let vlessServers = [];
+let isAuthenticated = false;
+let selectedCountry = "ALL";
+let searchQuery = "";
+let toastTimer = null;
 
 // ទង់ជាតិប្រទេស (SVG)
 const COUNTRY_FLAGS = {
@@ -25,7 +29,21 @@ const ICONS = {
   import: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
 };
 
-function getCountryFlagSVG(countryValue) {
+function showToast(message) {
+  const toast = document.getElementById("toastNotification");
+  const text = document.getElementById("toastText");
+  if (!toast || !text) return;
+
+  text.textContent = message;
+  toast.hidden = false;
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+  }, 2200);
+}
+
+function normalizeCountryCode(countryValue) {
   const raw = String(countryValue || "").trim().toUpperCase();
   const aliasMap = {
     KH: "KH", CAMBODIA: "KH", KHM: "KH",
@@ -38,9 +56,14 @@ function getCountryFlagSVG(countryValue) {
     KR: "KR", KOREA: "KR", "SOUTH KOREA": "KR", KOR: "KR"
   };
 
-  if (aliasMap[raw]) return COUNTRY_FLAGS[aliasMap[raw]];
+  if (aliasMap[raw]) return aliasMap[raw];
   const matchedKey = Object.keys(aliasMap).find(key => raw.includes(key));
-  return matchedKey ? COUNTRY_FLAGS[aliasMap[matchedKey]] : COUNTRY_FLAGS.GLOBE;
+  return matchedKey ? aliasMap[matchedKey] : "GLOBE";
+}
+
+function getCountryFlagSVG(countryValue) {
+  const code = normalizeCountryCode(countryValue);
+  return COUNTRY_FLAGS[code] || COUNTRY_FLAGS.GLOBE;
 }
 
 function escapeHTML(value) {
@@ -82,6 +105,7 @@ async function loadProfile() {
 
     if (data.authenticated && data.user) {
       const user = data.user;
+      isAuthenticated = true;
 
       if (loggedOut) loggedOut.hidden = true;
       if (loggedIn) loggedIn.hidden = false;
@@ -93,11 +117,21 @@ async function loadProfile() {
       const role = document.getElementById("profileRole");
       const packageName = document.getElementById("profilePackage");
       const photo = document.getElementById("profilePhoto");
+      const extraWrap = document.getElementById("profileExtraWrap");
+      const extraVal = document.getElementById("profileExtra");
 
       if (name) name.textContent = fullName;
       if (username) username.textContent = `Telegram ID: ${user.telegram_id || "N/A"}`;
       if (role) role.textContent = String(user.role || "client").toUpperCase();
       if (packageName) packageName.textContent = String(user.package || "FREE").toUpperCase();
+
+      const extraInfo = user.quota || user.expires_at || user.expiry || "";
+      if (extraWrap && extraVal && extraInfo) {
+        extraVal.textContent = String(extraInfo);
+        extraWrap.hidden = false;
+      } else if (extraWrap) {
+        extraWrap.hidden = true;
+      }
 
       if (photo) {
         const photoURL = user.photo_url || "";
@@ -111,12 +145,14 @@ async function loadProfile() {
       return true;
     }
 
+    isAuthenticated = false;
     if (loggedOut) loggedOut.hidden = false;
     if (loggedIn) loggedIn.hidden = true;
     if (message) message.textContent = "សូមចូលប្រើប្រាស់គណនីដើម្បីទទួលបានសេវាកម្ម។";
     return false;
 
   } catch {
+    isAuthenticated = false;
     if (loggedOut) loggedOut.hidden = false;
     if (loggedIn) loggedIn.hidden = true;
     if (message) message.textContent = "មិនអាចពិនិត្យស្ថានភាពគណនីបានទេ សូមផ្ទុកទំព័រឡើងវិញ។";
@@ -142,7 +178,7 @@ async function logout() {
     if (!response.ok) throw new Error("Logout failed");
     window.location.href = "/";
   } catch {
-    alert("ការចាកចេញមានបញ្ហា សូមព្យាយាមម្តងទៀត។");
+    showToast("ការចាកចេញមានបញ្ហា សូមព្យាយាមម្តងទៀត។");
     if (button) button.disabled = false;
     if (span) span.textContent = "ចាកចេញពីគណនី (Logout)";
   }
@@ -165,41 +201,40 @@ async function loadStatus() {
   }
 }
 
-// ទាញយកបញ្ជី VLESS SERVERS
-async function loadVlessServers() {
+// បង្ហាញបញ្ជី SERVER តាមការស្វែងរក និងត្រងប្រទេស
+function renderFilteredServers() {
   const container = document.getElementById("vless-servers") || document.getElementById("servers");
   if (!container) return;
 
-  vlessServers = [];
-  container.innerHTML = `<div class="empty-box"><p>កំពុងទាញយកបញ្ជី Server...</p></div>`;
+  if (!isAuthenticated) {
+    renderLockedState(container);
+    return;
+  }
 
-  try {
-    const response = await fetch(`${API}/vless-servers`, {
-      method: "GET",
-      credentials: "same-origin",
-      cache: "no-store"
-    });
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = vlessServers.filter(item => {
+    const code = normalizeCountryCode(item.country);
+    const matchesCountry = selectedCountry === "ALL" || code === selectedCountry;
+    const matchesQuery =
+      !q ||
+      String(item.name || "").toLowerCase().includes(q) ||
+      String(item.country || "").toLowerCase().includes(q) ||
+      code.toLowerCase().includes(q);
+    return matchesCountry && matchesQuery;
+  });
 
-    if (response.status === 401) {
-      renderLockedState(container);
-      return;
-    }
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-box">
+        <p>រកមិនឃើញ Server ដែលត្រូវនឹងការស្វែងរក ឬប្រទេសដែលបានជ្រើសទេ។</p>
+      </div>
+    `;
+    return;
+  }
 
-    if (!response.ok) throw new Error("Unable to load servers");
-
-    const data = await response.json();
-    if (!data.authenticated || !Array.isArray(data.servers)) {
-      throw new Error("Invalid server response");
-    }
-
-    vlessServers = data.servers;
-
-    if (vlessServers.length === 0) {
-      container.innerHTML = `<div class="empty-box"><p>មិនទាន់មាន Server នៅឡើយទេ។</p></div>`;
-      return;
-    }
-
-    container.innerHTML = vlessServers.map((item, index) => `
+  container.innerHTML = filtered.map(item => {
+    const actualIndex = vlessServers.indexOf(item);
+    return `
       <div class="vless-card">
         <div>
           <div class="card-top-row">
@@ -219,22 +254,62 @@ async function loadVlessServers() {
         </div>
 
         <div class="action-buttons">
-          <button type="button" class="btn-action btn-copy" data-copy="${index}" title="ចម្លងកូដ">
+          <button type="button" class="btn-action btn-copy" data-copy="${actualIndex}" title="ចម្លងកូដ">
             ${ICONS.copy}
             <span>ចម្លង</span>
           </button>
 
-          <button type="button" class="btn-action btn-qr" data-qr="${index}" title="បង្ហាញ QR Code">
+          <button type="button" class="btn-action btn-qr" data-qr="${actualIndex}" title="បង្ហាញ QR Code">
             ${ICONS.qr}
           </button>
 
-          <button type="button" class="btn-action btn-import" data-import="${index}" title="នាំចូលកម្មវិធី VPN">
+          <button type="button" class="btn-action btn-import" data-import="${actualIndex}" title="នាំចូលកម្មវិធី VPN">
             ${ICONS.import}
             <span>ភ្ជាប់ផ្ទាល់</span>
           </button>
         </div>
       </div>
-    `).join("");
+    `;
+  }).join("");
+}
+
+// ទាញយកបញ្ជី VLESS SERVERS
+async function loadVlessServers() {
+  const container = document.getElementById("vless-servers") || document.getElementById("servers");
+  if (!container) return;
+
+  vlessServers = [];
+  container.innerHTML = `<div class="empty-box"><p>កំពុងទាញយកបញ្ជី Server...</p></div>`;
+
+  try {
+    const response = await fetch(`${API}/vless-servers`, {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (response.status === 401) {
+      isAuthenticated = false;
+      renderLockedState(container);
+      return;
+    }
+
+    if (!response.ok) throw new Error("Unable to load servers");
+
+    const data = await response.json();
+    if (!data.authenticated || !Array.isArray(data.servers)) {
+      throw new Error("Invalid server response");
+    }
+
+    isAuthenticated = true;
+    vlessServers = data.servers;
+
+    if (vlessServers.length === 0) {
+      container.innerHTML = `<div class="empty-box"><p>មិនទាន់មាន Server នៅឡើយទេ។</p></div>`;
+      return;
+    }
+
+    renderFilteredServers();
 
   } catch {
     vlessServers = [];
@@ -249,7 +324,10 @@ async function loadVlessServers() {
 // ចម្លងកូដ (COPY)
 async function copyVlessConfig(index, buttonEl) {
   const item = vlessServers[index];
-  if (!item || !item.config) return;
+  if (!item || !item.config) {
+    showToast("មិនមាន Config សម្រាប់ចម្លងទេ។");
+    return;
+  }
 
   let success = false;
   try {
@@ -266,14 +344,19 @@ async function copyVlessConfig(index, buttonEl) {
     textarea.remove();
   }
 
-  if (success && buttonEl) {
-    const oldHTML = buttonEl.innerHTML;
-    buttonEl.classList.add("copied");
-    buttonEl.innerHTML = `${ICONS.check}<span>បានចម្លង!</span>`;
-    setTimeout(() => {
-      buttonEl.classList.remove("copied");
-      buttonEl.innerHTML = oldHTML;
-    }, 1800);
+  if (success) {
+    showToast(`បានចម្លង Config៖ ${item.name || "VLESS"}`);
+    if (buttonEl) {
+      const oldHTML = buttonEl.innerHTML;
+      buttonEl.classList.add("copied");
+      buttonEl.innerHTML = `${ICONS.check}<span>បានចម្លង!</span>`;
+      setTimeout(() => {
+        buttonEl.classList.remove("copied");
+        buttonEl.innerHTML = oldHTML;
+      }, 1800);
+    }
+  } else {
+    showToast("ការចម្លងបរាជ័យ សូមព្យាយាមម្តងទៀត។");
   }
 }
 
@@ -295,6 +378,7 @@ function showQrModal(index) {
 function importVlessConfig(index) {
   const item = vlessServers[index];
   if (!item || !item.config) return;
+  showToast("កំពុងបើកកម្មវិធី VPN...");
   window.location.href = item.config;
 }
 
@@ -302,11 +386,52 @@ function importVlessConfig(index) {
 document.addEventListener("DOMContentLoaded", async () => {
   // បិទការចុច Right-Click និងការ Copy អត្ថបទលើទំព័រ
   document.addEventListener("contextmenu", e => e.preventDefault());
-  document.addEventListener("copy", e => e.preventDefault());
-  document.addEventListener("cut", e => e.preventDefault());
+  document.addEventListener("copy", e => {
+    if (!e.target.closest("input, textarea")) {
+      e.preventDefault();
+    }
+  });
+  document.addEventListener("cut", e => {
+    if (!e.target.closest("input, textarea")) {
+      e.preventDefault();
+    }
+  });
 
   document.getElementById("logoutBtn")?.addEventListener("click", logout);
 
+  // ប៊ូតុង Refresh
+  const refreshBtn = document.getElementById("refreshServersBtn");
+  refreshBtn?.addEventListener("click", async () => {
+    refreshBtn.classList.add("spinning");
+    refreshBtn.disabled = true;
+    await Promise.all([loadStatus(), loadProfile()]);
+    if (isAuthenticated) {
+      await loadVlessServers();
+    }
+    refreshBtn.classList.remove("spinning");
+    refreshBtn.disabled = false;
+    showToast("បានផ្ទុកស្ថានភាព និង Server ឡើងវិញ។");
+  });
+
+  // ស្វែងរកតាមអក្សរ
+  document.getElementById("serverSearchInput")?.addEventListener("input", e => {
+    searchQuery = e.target.value || "";
+    renderFilteredServers();
+  });
+
+  // ត្រងតាមប្រទេស
+  document.getElementById("countryFilterChips")?.addEventListener("click", e => {
+    const chip = e.target.closest("[data-country]");
+    if (!chip) return;
+
+    selectedCountry = chip.dataset.country || "ALL";
+    document.querySelectorAll("#countryFilterChips .filter-chip").forEach(btn => {
+      btn.classList.toggle("active", btn === chip);
+    });
+    renderFilteredServers();
+  });
+
+  // QR Modal
   const qrModal = document.getElementById("qrModal");
   document.getElementById("closeQrBtn")?.addEventListener("click", () => {
     if (qrModal) qrModal.hidden = true;
@@ -315,6 +440,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (e.target === qrModal) qrModal.hidden = true;
   });
 
+  // Server Card Actions
   const serverList = document.getElementById("vless-servers") || document.getElementById("servers");
   serverList?.addEventListener("click", event => {
     const copyBtn = event.target.closest("[data-copy]");
