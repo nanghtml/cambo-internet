@@ -467,3 +467,270 @@ button {
     padding: 8px;
   }
 }
+
+/* ==================================
+   CAMBO INTERNET - LOGIN UI 4.0
+================================== */
+
+[hidden] {
+  display: none !important;
+}
+
+.app-container {
+  width: min(100% - 28px, 1050px);
+  margin: auto;
+  padding: 20px 0;
+}
+
+.brand {
+  text-decoration: none;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .5px;
+}
+
+.brand strong {
+  color: var(--cyan);
+}
+
+.brand-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 8px;
+  border-radius: 12px;
+  background: linear-gradient(135deg,var(--blue),var(--cyan));
+  box-shadow: 0 0 22px #1688ff55;
+}
+
+.status-badge {
+  color: #48e6a0;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 35px 25px;
+  margin: 22px 0;
+  border: 1px solid #2788ff45;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 90% 20%,#1688ff45,transparent 35%),
+    linear-gradient(120deg,#142e50,#10192b);
+}
+
+.hero h1 {
+  font-size: clamp(30px,6vw,48px);
+  line-height: 1.15;
+  font-weight: 900;
+}
+
+.hero h1 span {
+  color: var(--cyan);
+  text-shadow: 0 0 25px #39dcff55;
+}
+
+.hero-description {
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.profile-card,
+.dashboard-card {
+  padding: 23px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-radius: 21px;
+  background: linear-gradient(145deg,#13213a,#0d1627);
+  box-shadow: 0 15px 40px #0003;
+}
+
+.profile-card h2,
+.dashboard-card h2 {
+  font-size: 19px;
+  font-weight: 800;
+  margin-bottom: 9px;
+}
+
+.profile-card p,
+.dashboard-card > p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+#profilePhoto {
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--cyan);
+  background: var(--surface2);
+  box-shadow: 0 0 20px #39dcff35;
+}
+
+.profile-header h2 {
+  overflow-wrap: anywhere;
+  margin-bottom: 5px;
+}
+
+.profile-header p {
+  font-size: 10px;
+}
+
+.account-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.account-info > div {
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #080f1c;
+}
+
+.account-info span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.account-info strong {
+  color: var(--cyan);
+  font-size: 14px;
+}
+
+.secondary-btn {
+  width: 100%;
+  min-height: 45px;
+  border: 1px solid #ff647455;
+  border-radius: 12px;
+  background: #ff647412;
+  color: #ff8b9b;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.secondary-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#authMessage {
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+#packages,
+#servers,
+#vless-servers {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 13px;
+  margin-top: 17px;
+}
+
+#vpnStatus {
+  margin-top: 15px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #080f1c;
+  color: var(--cyan);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-card > p {
+  margin-top: 5px;
+}
+
+footer {
+  padding: 25px 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.primary-btn {
+  text-decoration: none;
+}
+
+.package h2 {
+  color: var(--cyan);
+  margin: 8px 0;
+}
+
+.vless-card h4 {
+  margin-bottom: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+button:active {
+  transform: scale(.98);
+}
+
+@media(max-width:600px) {
+  .app-container {
+    width: min(100% - 24px, 1050px);
+    padding-top: 12px;
+  }
+
+  .topbar {
+    padding: 12px;
+  }
+
+  .brand {
+    font-size: 12px;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .hero {
+    padding: 28px 20px;
+  }
+
+  .profile-card,
+  .dashboard-card {
+    padding: 18px;
+  }
+
+  #packages,
+  #servers,
+  #vless-servers {
+    grid-template-columns: 1fr;
+  }
+
+  .account-info {
+    gap: 8px;
+  }
+
+  .account-info > div {
+    padding: 12px;
+  }
+}
