@@ -1,39 +1,65 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07111f">
-  <title>CAMBO INTERNET | Premium VPN</title>
+  <meta name="description" content="CAMBO INTERNET - Free VPN Service">
+  <title>CAMBO INTERNET | Free VPN</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div class="app-container">
 
     <header class="topbar">
-      <a href="/" class="brand">
-        <span class="brand-icon">⚡</span>
+      <a href="/" class="brand" style="display: inline-flex; align-items: center; gap: 8px;">
+        <!-- Shield + Bolt Logo Icon -->
+        <span class="brand-icon" style="display: inline-flex; align-items: center; color: #38bdf8;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M13 8l-3 5h4l-1 4"/>
+          </svg>
+        </span>
         <span>CAMBO <strong>INTERNET</strong></span>
       </a>
-      <span class="status-badge">● SYSTEM ONLINE</span>
+      
+      <!-- System Online Badge with Glowing Dot -->
+      <span class="status-badge" style="display: inline-flex; align-items: center; gap: 6px;">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <circle cx="5" cy="5" r="4" fill="#22c55e"/>
+          <circle cx="5" cy="5" r="4" stroke="#22c55e" stroke-opacity="0.4" stroke-width="2"/>
+        </svg>
+        SYSTEM ONLINE
+      </span>
     </header>
 
     <main>
       <section class="hero">
-        <p class="eyebrow">PREMIUM VPN EXPERIENCE</p>
+        <p class="eyebrow" style="display: inline-flex; align-items: center; gap: 6px;">
+          <!-- Lock Icon -->
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          100% FREE VPN SERVICE
+        </p>
         <h1>WELCOME TO<br><span>CAMBO INTERNET</span></h1>
         <p class="hero-description">
-          Secure connection. Unlimited possibilities.
+          Free Internet. Secure Connection. Easy Access.
         </p>
       </section>
 
       <section class="profile-card" id="authSection">
+
         <div id="loggedOut" hidden>
-          <h2>Welcome Back!</h2>
-          <p>Login with Telegram to access your VPN account.</p>
-          <a href="/auth/telegram" class="primary-btn">
-            ✈️ Login with Telegram
+          <h2>Welcome!</h2>
+          <p>Login with Telegram to access free VPN servers.</p>
+          <a href="/auth/telegram" class="primary-btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+            <!-- Official Telegram Icon -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+            Login with Telegram
           </a>
         </div>
 
@@ -52,12 +78,18 @@
               <strong id="profileRole">CLIENT</strong>
             </div>
             <div>
-              <span>YOUR PACKAGE</span>
-              <strong id="profilePackage">FREE</strong>
+              <span>SERVICE</span>
+              <strong>FREE</strong>
             </div>
           </div>
 
-          <button id="logoutBtn" class="secondary-btn">
+          <button id="logoutBtn" class="secondary-btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+            <!-- Logout Icon -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
             Logout
           </button>
         </div>
@@ -66,17 +98,29 @@
       </section>
 
       <section class="dashboard-card">
-        <h2>VPN Dashboard</h2>
-        <p>Choose your VPN service and manage your connection.</p>
+        <h2 style="display: flex; align-items: center; gap: 8px;">
+          <!-- Server / Globe Icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          FREE VPN Dashboard
+        </h2>
+        <p>Choose your VPN server and connect for free.</p>
+
         <div id="vpnStatus">Checking VPN service...</div>
-        <div id="packages"></div>
+
+        <div id="packages" hidden></div>
+
         <div id="servers"></div>
       </section>
     </main>
 
     <footer>
-      <p>© 2026 CAMBO INTERNET. All rights reserved.</p>
+      <p>© 2026 CAMBO INTERNET. Free VPN Service.</p>
     </footer>
+
   </div>
 
   <script src="/app.js"></script>
