@@ -47,7 +47,7 @@ const vlessServers = [
 
 // SAFE HTML
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -56,10 +56,114 @@ function escapeHTML(value) {
   })[char]);
 }
 
+// TELEGRAM LOGIN / PROFILE
+async function loadProfile() {
+  const loggedOut = document.getElementById("loggedOut");
+  const loggedIn = document.getElementById("loggedIn");
+  const message = document.getElementById("authMessage");
+
+  try {
+    const response = await fetch(`${API}/me`, {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to check account");
+    }
+
+    const data = await response.json();
+
+    if (data.authenticated && data.user) {
+      const user = data.user;
+
+      if (loggedOut) loggedOut.hidden = true;
+      if (loggedIn) loggedIn.hidden = false;
+
+      const fullName = [
+        user.first_name,
+        user.last_name
+      ].filter(Boolean).join(" ") || "Telegram User";
+
+      const name = document.getElementById("profileName");
+      const username = document.getElementById("profileUsername");
+      const role = document.getElementById("profileRole");
+      const packageName = document.getElementById("profilePackage");
+      const photo = document.getElementById("profilePhoto");
+
+      if (name) name.textContent = fullName;
+      if (username) username.textContent =
+        `Telegram ID: ${user.telegram_id || "N/A"}`;
+
+      if (role) role.textContent =
+        String(user.role || "client").toUpperCase();
+
+      if (packageName) packageName.textContent =
+        String(user.package || "FREE").toUpperCase();
+
+      if (photo) {
+        const photoURL = user.photo_url || "";
+        photo.src = photoURL.startsWith("https://")
+          ? photoURL
+          : "";
+        photo.alt = "Telegram Profile";
+      }
+
+      if (message) message.textContent = "Account connected successfully.";
+
+    } else {
+      if (loggedOut) loggedOut.hidden = false;
+      if (loggedIn) loggedIn.hidden = true;
+
+      if (message) message.textContent =
+        "Please login to access your account.";
+    }
+
+  } catch (error) {
+    if (loggedOut) loggedOut.hidden = false;
+    if (loggedIn) loggedIn.hidden = true;
+
+    if (message) message.textContent =
+      "Unable to check login status. Please refresh.";
+  }
+}
+
+// LOGOUT
+async function logout() {
+  const button = document.getElementById("logoutBtn");
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "LOGGING OUT...";
+  }
+
+  try {
+    const response = await fetch("/auth/logout", {
+      method: "GET",
+      credentials: "same-origin"
+    });
+
+    if (!response.ok) {
+      throw new Error("Logout failed");
+    }
+
+    window.location.reload();
+
+  } catch {
+    alert("Logout failed. Please try again.");
+
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Logout";
+    }
+  }
+}
+
 // LOAD SERVER STATUS
 async function loadStatus() {
   const server = document.getElementById("server");
   const mode = document.getElementById("mode");
+  const status = document.getElementById("vpnStatus");
 
   try {
     const response = await fetch(`${API}/status`);
@@ -67,11 +171,18 @@ async function loadStatus() {
 
     const data = await response.json();
 
-    server.textContent = data.vpnServer;
-    mode.textContent = `MODE: ${data.mode}`;
+    if (server) server.textContent = data.vpnServer;
+    if (mode) mode.textContent = `MODE: ${data.mode}`;
+
+    if (status) {
+      status.textContent =
+        `SERVER: ${data.vpnServer} | MODE: ${data.mode}`;
+    }
+
   } catch {
-    server.textContent = "API OFFLINE";
-    mode.textContent = "Unable to connect";
+    if (server) server.textContent = "API OFFLINE";
+    if (mode) mode.textContent = "Unable to connect";
+    if (status) status.textContent = "VPN API OFFLINE";
   }
 }
 
@@ -91,11 +202,12 @@ async function loadPackages() {
         <h3>${escapeHTML(item.name)}</h3>
         <h2>$${Number(item.price)}</h2>
         <p>${Number(item.days)} Days</p>
-        ${item.features.map(feature =>
-          `<p>✓ ${escapeHTML(feature)}</p>`
-        ).join("")}
+        ${(Array.isArray(item.features) ? item.features : [])
+          .map(feature => `<p>✓ ${escapeHTML(feature)}</p>`)
+          .join("")}
       </div>
     `).join("");
+
   } catch {
     container.textContent = "Unable to load packages.";
   }
@@ -103,7 +215,10 @@ async function loadPackages() {
 
 // DISPLAY VLESS SERVERS
 function loadVlessServers() {
-  const container = document.getElementById("vless-servers");
+  const container =
+    document.getElementById("vless-servers") ||
+    document.getElementById("servers");
+
   if (!container) return;
 
   container.innerHTML = vlessServers.map((item, index) => `
@@ -135,6 +250,7 @@ async function copyVlessConfig(index) {
   try {
     await navigator.clipboard.writeText(item.config);
     alert("VLESS Config copied!");
+
   } catch {
     const textarea = document.createElement("textarea");
     textarea.value = item.config;
@@ -173,13 +289,14 @@ async function generateConfig() {
 
   try {
     const protocol =
-      document.getElementById("protocol").value;
+      document.getElementById("protocol")?.value;
 
     const security =
-      document.getElementById("security").value;
+      document.getElementById("security")?.value;
 
     const response = await fetch(`${API}/config`, {
       method: "POST",
+      credentials: "same-origin",
       headers: {
         "Content-Type": "application/json"
       },
@@ -205,6 +322,7 @@ async function generateConfig() {
 
   } catch (error) {
     result.textContent = error.message;
+
   } finally {
     button.disabled = false;
     button.textContent = "GENERATE CONFIG";
@@ -216,7 +334,12 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("generate")
     ?.addEventListener("click", generateConfig);
 
-  const serverList = document.getElementById("vless-servers");
+  document.getElementById("logoutBtn")
+    ?.addEventListener("click", logout);
+
+  const serverList =
+    document.getElementById("vless-servers") ||
+    document.getElementById("servers");
 
   serverList?.addEventListener("click", event => {
     const copyButton = event.target.closest("[data-copy]");
@@ -231,6 +354,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  loadProfile();
   loadStatus();
   loadPackages();
   loadVlessServers();
