@@ -1,169 +1,227 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="km">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#070b16">
-  <meta name="description" content="CAMBO INTERNET - Free VPN Service">
-  <title>CAMBO INTERNET | Free VPN</title>
+  <meta name="theme-color" content="#050811">
+  <meta name="description" content="CAMBO INTERNET - សេវាកម្ម VPN ឥតគិតថ្លៃ ល្បឿនលឿន និងសុវត្ថិភាពខ្ពស់">
+  <title>CAMBO INTERNET | VPN ឥតគិតថ្លៃ</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="bg-glow"></div>
+  <!-- ផ្ទៃពន្លឺ Background -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
   <div class="app-container">
 
+    <!-- របារខាងលើ (Topbar) -->
     <header class="topbar">
       <a href="/" class="brand">
-        <span class="brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="M13 8l-3 5h4l-1 4"/>
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" fill="url(#logoGrad)" fill-opacity="0.25" stroke="url(#logoGrad)" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M13 7.5L9.5 13H12.5L11.5 17.5L15 12H12L13 7.5Z" fill="#ffffff"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="4" y1="2" x2="20" y2="23" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38bdf8"/>
+                <stop offset="1" stop-color="#818cf8"/>
+              </linearGradient>
+            </defs>
           </svg>
-        </span>
-        <span class="brand-text">CAMBO <strong>INTERNET</strong></span>
+        </div>
+        <div class="brand-title">
+          <span>CAMBO <strong>INTERNET</strong></span>
+          <small>ប្រព័ន្ធ VPN ល្បឿនលឿន</small>
+        </div>
       </a>
       
-      <span class="status-badge">
-        <span class="pulse-dot"></span>
-        SYSTEM ONLINE
-      </span>
+      <div class="status-pill-top">
+        <span class="live-dot"></span>
+        <span>ប្រព័ន្ធដំណើរការល្អ</span>
+      </div>
     </header>
 
     <main>
-      <section class="hero">
-        <div class="hero-content">
-          <p class="eyebrow">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              <path d="m9 12 2 2 4-4"/>
-            </svg>
-            100% FREE &amp; ENCRYPTED VPN
-          </p>
-          <h1>WELCOME TO<br><span>CAMBO INTERNET</span></h1>
-          <p class="hero-description">
-            High-speed VLESS tunnel. Secure connection, zero logs, and instant one-tap import.
-          </p>
+      <!-- ផ្ទាំងស្វាគមន៍ (Hero Banner) -->
+      <section class="hero-card">
+        <div class="hero-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span>ឥតគិតថ្លៃ ១០០% • សុវត្ថិភាពខ្ពស់</span>
         </div>
 
-        <!-- Decorative Background Shield -->
-        <div class="hero-graphic" aria-hidden="true">
-          <svg width="180" height="180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <circle cx="12" cy="11" r="3"/>
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
-          </svg>
+        <h1>ស្វាគមន៍មកកាន់<br><span class="gradient-text">CAMBO INTERNET</span></h1>
+        
+        <p class="hero-desc">
+          ភ្ជាប់អ៊ីនធឺណិតដោយសេរី ល្បឿនលឿន ការពារឯកជនភាព និងងាយស្រួលប្រើប្រាស់គ្រប់ពេលវេលា។
+        </p>
+
+        <div class="hero-features">
+          <div class="h-feat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>ល្បឿនលឿន (VLESS)</span>
+          </div>
+          <div class="h-feat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>កូដសម្ងាត់ TLS</span>
+          </div>
+          <div class="h-feat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <span>ដំណើរការ ២៤ ម៉ោង</span>
+          </div>
         </div>
       </section>
 
-      <section class="profile-card" id="authSection">
+      <!-- ផ្ទាំងគណនីអ្នកប្រើប្រាស់ (Auth & Profile Card) -->
+      <section class="glass-card" id="authSection">
 
-        <div id="loggedOut" class="auth-box" hidden>
-          <div class="auth-icon-wrap">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#39dcff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- ពេលមិនទាន់ Login -->
+        <div id="loggedOut" class="login-prompt" hidden>
+          <div class="login-icon-box">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
               <polyline points="10 17 15 12 10 7"/>
               <line x1="15" y1="12" x2="3" y2="12"/>
             </svg>
           </div>
-          <h2>Connect Your Account</h2>
-          <p>Sign in with Telegram to unlock free high-speed VLESS servers and instant configuration.</p>
-          <a href="/auth/telegram" class="primary-btn telegram-btn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <h2>ចូលប្រើប្រាស់គណនី</h2>
+          <p>សូមភ្ជាប់គណនី Telegram របស់អ្នក ដើម្បីទទួលបាន Server VPN ឥតគិតថ្លៃភ្លាមៗ។</p>
+          
+          <a href="/auth/telegram" class="btn-telegram">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
               <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
             </svg>
-            Login with Telegram
+            <span>ចូលប្រើតាមរយៈ Telegram</span>
           </a>
         </div>
 
+        <!-- ពេល Login រួចរាល់ -->
         <div id="loggedIn" hidden>
-          <div class="profile-header">
-            <div class="avatar-ring">
-              <img id="profilePhoto" src="" alt="Profile">
-              <span class="avatar-status" title="Verified"></span>
+          <div class="profile-top">
+            <div class="avatar-wrapper">
+              <img id="profilePhoto" src="" alt="រូបភាពគណនី">
+              <span class="online-badge" title="បានផ្ទៀងផ្ទាត់">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#050811" stroke-width="4"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
             </div>
-            <div class="profile-meta">
-              <h2 id="profileName">User</h2>
-              <p id="profileUsername">Telegram Account</p>
+            <div class="profile-details">
+              <span class="verified-tag">គណនីបានភ្ជាប់</span>
+              <h2 id="profileName">អ្នកប្រើប្រាស់</h2>
+              <p id="profileUsername">Telegram ID: ...</p>
             </div>
           </div>
 
-          <div class="account-info">
-            <div class="info-tile">
-              <div class="info-tile-head">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-icon blue">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                   <circle cx="12" cy="7" r="4"/>
                 </svg>
-                <span>ACCOUNT ROLE</span>
               </div>
-              <strong id="profileRole">CLIENT</strong>
+              <div>
+                <span class="stat-label">ប្រភេទគណនី</span>
+                <strong id="profileRole" class="stat-value">CLIENT</strong>
+              </div>
             </div>
 
-            <div class="info-tile">
-              <div class="info-tile-head">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            <div class="stat-box">
+              <div class="stat-icon cyan">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                  <path d="M2 17l10 5 10-5"/>
+                  <path d="M2 12l10 5 10-5"/>
                 </svg>
-                <span>ACTIVE PLAN</span>
               </div>
-              <strong id="profilePackage">FREE</strong>
+              <div>
+                <span class="stat-label">កញ្ចប់សេវាកម្ម</span>
+                <strong id="profilePackage" class="stat-value">FREE</strong>
+              </div>
             </div>
           </div>
 
-          <button id="logoutBtn" class="secondary-btn">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
+          <button id="logoutBtn" class="btn-logout">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
             </svg>
-            Logout Account
+            <span>ចាកចេញពីគណនី (Logout)</span>
           </button>
         </div>
 
-        <div class="auth-footer-note">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="auth-status-bar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="12" cy="12" r="10"/>
             <line x1="12" y1="16" x2="12" y2="12"/>
             <line x1="12" y1="8" x2="12.01" y2="8"/>
           </svg>
-          <p id="authMessage">Checking account...</p>
+          <p id="authMessage">កំពុងពិនិត្យមើលគណនី...</p>
         </div>
       </section>
 
-      <section class="dashboard-card">
-        <div class="section-header">
-          <div>
-            <p class="eyebrow">GLOBAL NODES</p>
-            <h2>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#39dcff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      <!-- ផ្ទាំងបញ្ជី Server VPN -->
+      <section class="glass-card">
+        <div class="card-header-flex">
+          <div class="header-title-group">
+            <div class="header-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+                <line x1="6" y1="6" x2="6.01" y2="6"/>
+                <line x1="6" y1="18" x2="6.01" y2="18"/>
               </svg>
-              FREE VPN Dashboard
-            </h2>
+            </div>
+            <div>
+              <h2>បញ្ជី Server VPN ឥតគិតថ្លៃ</h2>
+              <p>ជ្រើសរើសប្រទេស រួចចុច <strong>ចម្លង</strong> ឬ <strong>ភ្ជាប់ផ្ទាល់</strong> ចូលកម្មវិធី VPN</p>
+            </div>
           </div>
         </div>
-        <p class="section-subtitle">Select a server location below to copy or import directly into your V2Ray / VLESS client.</p>
 
-        <div id="vpnStatus" class="status-bar">
+        <div id="vpnStatus" class="server-status-banner">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
           </svg>
-          <span>Checking VPN service...</span>
+          <span>កំពុងពិនិត្យស្ថានភាព Server...</span>
         </div>
 
         <div id="packages" hidden></div>
 
-        <div id="servers"></div>
+        <div id="servers" class="servers-grid"></div>
       </section>
     </main>
 
-    <footer>
-      <div class="footer-brand">CAMBO INTERNET</div>
-      <p>© 2026 CAMBO INTERNET. Secure &amp; Free VPN Infrastructure.</p>
+    <footer class="app-footer">
+      <div class="footer-logo">CAMBO INTERNET</div>
+      <p>© 2026 CAMBO INTERNET • សេវាកម្ម VPN ឥតគិតថ្លៃ និងសុវត្ថិភាព</p>
     </footer>
 
+  </div>
+
+  <!-- ផ្ទាំងបង្ហាញ QR Code (Modal) -->
+  <div id="qrModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="qrServerTitle">ស្កេន QR Code ដើម្បីភ្ជាប់</h3>
+        <button type="button" id="closeQrBtn" class="btn-close-modal" aria-label="បិទ">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="qr-frame">
+        <img id="qrImage" src="" alt="VLESS QR Code">
+      </div>
+      <p class="qr-hint">បើកកម្មវិធី <strong>v2rayNG / Shadowrocket / Streisand</strong> រួចស្កេន QR Code នេះ</p>
+    </div>
   </div>
 
   <script src="/app.js"></script>
